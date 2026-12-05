@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F7F7">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Tim Bosson Portfolio</title>
 <meta name="description" content="Portfolio de Tim Bosson, étudiant en direction artistique et design graphique à l’École Brassart, à Lyon : identité, édition, publicité, interface.">
@@ -97,15 +98,6 @@
   --ease:cubic-bezier(.16,1,.3,1);
   color-scheme:light;
 }
-:root.theme-init{transition:none}
-
-/* ——— Thèmes : « Costume » est la base ; les trois autres remplacent les trois couleurs (le changement se fait en fondu) ——— */
-@property --paper{syntax:"<color>";inherits:true;initial-value:#F7F7F7}
-@property --ink{syntax:"<color>";inherits:true;initial-value:#0B0B0B}
-@property --acc{syntax:"<color>";inherits:true;initial-value:#0B0B0B}
-:root[data-theme="galet"]{--paper:#203542;--ink:#A4ABB3;--acc:#F5F4F3;color-scheme:dark}
-:root[data-theme="theatre"]{--paper:#120303;--ink:#BA0001;--acc:#F1E8CC;color-scheme:dark}
-:root[data-theme="expresso"]{--paper:#E9CBA6;--ink:#5E3F14;--acc:#1D1305}
 
 html.lenis, html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto !important}
@@ -236,15 +228,19 @@ main.is-leaving{opacity:0}
    Au survol, le plein s'efface et il ne reste que le contour. */
 .h-doodle{position:absolute;z-index:0;width:calc(928 * var(--hu));left:min(calc(50% - 164 * var(--hu) + max(0px, min(220 * var(--hu), 50% - 553 * var(--hu)))), calc(100% - 928 * var(--hu) - 60px - 12 * var(--u1)));top:calc(50% - 354.1 * var(--hu));transform:rotate(-1deg);will-change:transform}
 .hero{-webkit-user-select:none;user-select:none}
-.h-doodle,.dd,.ld-fig>div{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}   /* le bonhomme fait partie de la page : on ne peut ni le saisir, ni le glisser, ni le sélectionner (le clic est détecté par le script, sur le trait) */
-.ld-base,.ld-fill,.dd-fill,.dd-line{display:block;background:var(--ink);-webkit-mask:url("assets/doodle.png") center / contain no-repeat;mask:url("assets/doodle.png") center / contain no-repeat}
-.ld-base,.ld-fill{position:relative;width:100%;aspect-ratio:1895 / 1532}
-.dd{position:relative;display:block;width:100%;aspect-ratio:1895 / 1532;clip-path:circle(0% at 4% 96%);transition:clip-path 1.6s var(--ease) .3s}
-.play .dd{clip-path:circle(150% at 4% 96%)}
-.dd-fill,.dd-line{position:absolute;inset:0;transition:opacity .45s var(--ease)}
-.dd-line{opacity:0;-webkit-mask-image:url("assets/doodle-outline.png");mask-image:url("assets/doodle-outline.png")}
-.h-doodle.hot .dd-fill,.h-theme:focus-visible + .h-doodle .dd-fill{opacity:0}
-.h-doodle.hot .dd-line,.h-theme:focus-visible + .h-doodle .dd-line{opacity:1}
+.h-doodle,.dd{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}   /* le bonhomme fait partie de la page : on ne peut ni le saisir, ni le glisser, ni le sélectionner (le clic est détecté par le script, sur le trait) */
+.dd-fill,.dd-line{display:block;background:var(--ink);-webkit-mask:url("assets/doodle-full.png") center / contain no-repeat;mask:url("assets/doodle-full.png") center / contain no-repeat}
+.dd{position:relative;display:block;width:100%;aspect-ratio:1895 / 1532}
+.dd-fill,.dd-line{position:absolute;inset:-.261% -.844% -.261% -.211%;-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:opacity .45s var(--ease)}   /* le dessin complet déborde un peu de l'ancien cadre (le bout de l'oreille droite) : le reste du dessin garde exactement sa place */
+.dd-line{opacity:0;-webkit-mask-image:url("assets/doodle-full-outline.png");mask-image:url("assets/doodle-full-outline.png")}
+.h-doodle.hot .dd-fill{opacity:0}
+.h-doodle.hot .dd-line{opacity:1}
+/* Apparition : le contour se dessine (canvas .dd-draw), puis le plein monte en fondu (classes posées par le script) */
+.dd-draw{position:absolute;inset:-.261% -.844% -.261% -.211%;pointer-events:none}
+.dd-draw canvas{display:block;width:100%;height:100%}
+.h-doodle.dd-intro .dd-fill{opacity:0}
+.h-doodle.dd-intro.dd-filling .dd-fill{opacity:1;transition:opacity 1.25s cubic-bezier(.45,0,.2,1)}
+.h-doodle.dd-intro.dd-fast .dd-fill{transition-duration:.5s}
 .h-doodle .float{position:relative;animation:float 5.5s ease-in-out infinite alternate;transform-origin:60% 70%}
 @keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(calc(8 * var(--hu))) rotate(.4deg)}}
 
@@ -531,12 +527,11 @@ h1,h2,.gal-cap,.p-title,.proj-title{text-wrap:balance}
 .js #view-projet:not(.is-stage) .pj.is-in .proj-aside .fade.f2{transition-delay:.5s}
 .js #view-projet:not(.is-stage) .pj.is-in .proj-aside .fade.f3{transition-delay:.6s}
 
-/* ——— Loader : le bonhomme se remplit du gris au noir ——— */
-.loader{position:fixed;inset:0;z-index:200;background:var(--paper);display:grid;place-items:center;transition:opacity .7s ease}
+/* ——— Loader : une page de papier ; un point discret n'apparaît que si l'attente se prolonge ——— */
+.loader{position:fixed;inset:0;z-index:200;background:var(--paper);display:grid;place-items:center;transition:opacity .45s ease}
 .loader.out{opacity:0;pointer-events:none}
-.ld-fig{position:relative;width:clamp(130px, 13vw, 200px)}
-.ld-base{opacity:.16}
-.ld-fill{position:absolute;inset:0;clip-path:inset(100% 0 0 0)}
+.ld-dot{width:var(--dw, 9px);height:var(--dw, 9px);border-radius:50%;background:var(--ink);opacity:0;animation:ldDot .6s ease 1.1s forwards}
+@keyframes ldDot{to{opacity:.9}}
 
 /* ——— Curseur : un point, presque sans retard ——— */
 .cursor,.cursor-label{position:fixed;left:0;top:0;pointer-events:none;z-index:300;display:none}
@@ -708,7 +703,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   .js #view-projet:not(.is-stage) .pj .proj-aside .fade{opacity:1;transform:none}
 }
 </style>
-<script>try{var t=localStorage.getItem('tb-theme');if(/^(galet|theatre|expresso)$/.test(t))document.documentElement.setAttribute('data-theme',t);document.documentElement.className+=' theme-init'}catch(e){document.documentElement.className+=' theme-init'}</script>
+
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -718,12 +713,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
 <body>
 <div class="gridview wrap" aria-hidden="true"><div class="grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
 
-<div class="loader" id="loader" aria-hidden="true">
-  <div class="ld-fig">
-    <div class="ld-base"></div>
-    <div class="ld-fill" id="ld-fill"></div>
-  </div>
-</div>
+<div class="loader" id="loader" aria-hidden="true"><i class="ld-dot"></i></div>
 
 <header class="topbar wrap is-hidden" id="topbar">
   <a href="#accueil">Tim Bosson</a>
@@ -761,9 +751,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
         <a class="h-link l1" href="#portfolio" data-roll="Portfolio">Portfolio</a>
         <a class="h-link l2" href="#cv" data-roll="C.V">C.V</a>
       </nav>
-      <button class="h-theme sr-only" id="h-theme" type="button">Changer de couleurs</button>
       <div class="h-doodle" id="doodle" aria-hidden="true"><div class="float"><div class="dd" id="dd"><i class="dd-fill"></i><i class="dd-line"></i></div></div></div>
-      <span class="sr-only" id="theme-live" aria-live="polite"></span>
       <button class="h-hint fade late2" type="button" id="h-hint" aria-label="Défiler vers la suite"><i></i></button>
     </div>
 
@@ -2188,29 +2176,11 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     });
   }
 
-  /* ---------- Thèmes de couleurs : le bonhomme de l'accueil est un bouton ---------- */
-  const THEMES = [
-    { id: 'costume', name: 'Costume', bg: '#F7F7F7' },
-    { id: 'galet', name: 'Galet', bg: '#203542' },
-    { id: 'theatre', name: 'Théâtre', bg: '#120303' },
-    { id: 'expresso', name: 'Expresso', bg: '#E9CBA6' },
-  ];
-  const themeBtn = $('#h-theme'), themeLive = $('#theme-live'), doodleBox = $('#doodle'), dd = $('#dd');
-  const metaTheme = (() => { let m = document.querySelector('meta[name="theme-color"]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); } return m; })();
-  let themeI = Math.max(0, THEMES.findIndex(t => t.id === root.dataset.theme));
+  /* ---------- Le bonhomme de l'accueil : survol (contour) et apparition (trait qui se dessine) ---------- */
+  const doodleBox = $('#doodle'), dd = $('#dd');
+  try { localStorage.removeItem('tb-theme'); } catch (e) {}   // l'ancien réglage des thèmes de couleurs n'existe plus
   let hot = false;
-  const nextTheme = () => THEMES[(themeI + 1) % THEMES.length];
-  function setTheme(i, user) {
-    themeI = (i + THEMES.length) % THEMES.length;
-    const t = THEMES[themeI];
-    if (t.id === 'costume') root.removeAttribute('data-theme'); else root.dataset.theme = t.id;
-    metaTheme.content = t.bg;
-    if (user) { try { localStorage.setItem('tb-theme', t.id); } catch (e) {} themeLive.textContent = `Thème ${t.name}`; }
-    themeBtn.setAttribute('aria-label', `Changer de couleurs. Thème actuel : ${t.name}. Suivant : ${nextTheme().name}.`);
-  }
-  setTheme(themeI, false);
-  themeBtn.addEventListener('click', () => setTheme(themeI + 1, true));
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-init')));
+  if (!reduced) doodleBox.classList.add('dd-intro');   // le plein reste caché jusqu'à la fin du trait (sécurité : ddIntro.end() le rend toujours)
 
   // Masque de survol : le trait du dessin, élargi d'une dizaine de pixels (le dessin est fait de traits fins : on ne vise pas au pixel près)
   let ddMask = null, ddW = 0, ddH = 0;
@@ -2238,17 +2208,17 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
         ddMask = out; ddW = w; ddH = h;
       } catch (e) { ddMask = null; }
     };
-    img.src = 'assets/doodle.png';
+    img.src = 'assets/doodle-full.png';
   })();
   function onDoodle(px, py) {
     const w = dd.offsetWidth, h = dd.offsetHeight;
     if (!w) return false;
     const r = dd.getBoundingClientRect();
-    if (px < r.left - 4 || px > r.right + 4 || py < r.top - 4 || py > r.bottom + 4) return false;
+    if (px < r.left - 10 || px > r.right + 10 || py < r.top - 10 || py > r.bottom + 10) return false;
     if (!ddMask) return true;   // masque indisponible : toute la zone du dessin
     const th = (D.r - 1) * Math.PI / 180, vx = px - (r.left + r.width / 2), vy = py - (r.top + r.height / 2);
     const ux = vx * Math.cos(th) + vy * Math.sin(th), uy = -vx * Math.sin(th) + vy * Math.cos(th);
-    const ix = Math.floor((ux + w / 2) / w * ddW), iy = Math.floor((uy + h / 2) / h * ddH);
+    const ix = Math.floor(((ux + w / 2) / w + 0.00211) / 1.01055 * ddW), iy = Math.floor(((uy + h / 2) / h + 0.00261) / 1.00522 * ddH);   // l'image du dessin déborde de 0,2 % à gauche, 0,8 % à droite, 0,26 % en haut et en bas
     return ix >= 0 && iy >= 0 && ix < ddW && iy < ddH && ddMask[iy * ddW + ix] === 1;
   }
   function setHot(v) {
@@ -2256,12 +2226,146 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     hot = v;
     doodleBox.classList.toggle('hot', v);
   }
-  const checkHot = () => setHot(finePointer && M.seen && !M.ui && current?.view === 'accueil' && scrollY < innerHeight && !root.classList.contains('editing') && onDoodle(M.x, M.y));
-  document.addEventListener('click', e => {
-    if (current?.view !== 'accueil' || root.classList.contains('editing') || scrollY >= innerHeight) return;
-    if (e.target.closest('a, button, input, textarea, select, label, [data-edit]')) return;
-    if (onDoodle(e.clientX, e.clientY)) setTheme(themeI + 1, true);
-  });
+  const checkHot = () => setHot(finePointer && M.seen && !M.ui && current?.view === 'accueil' && !doodleBox.classList.contains('dd-intro') && scrollY < innerHeight && !root.classList.contains('editing') && onDoodle(M.x, M.y));
+  const DD_TRACE = [[0.0,5990,15,"0u080s0e0q0k0m0o0i0o0k0q0g0s080u080w060w080u0c0u0c0u060u040w020w040w000w010w030w030w010w020w020w000w050w050u030w030w030w010w010w010w070u090w070u030w030w050w090u070u070w0b0u0d0s0d0u0b0s0d0u0b0s0d0u0f0s0f0s0b0s070w0b0u0f0q0h0s0f0s0f0s0f0q0f0s0f0s0f0s0h0q0f0s0f0s0l0o0l0m0h0q0h0s0j0o0j0o0h0q0h0s0h0q0f0s0h0q0h0s0f0q0l0o0l0o0l0m0l0o0l0o0l0m0l0m0l0o0l0o0l0o0l0o0j0o0n0m0l0m0n0k0n0m0n0m0n0m0l0m0l0m0n0o0l0m0l0m0l0o0n0m0l0m0n0m0n0m0n0k0p0i0r0g0r0g0t0e0r0c0r0g0n0k0n0m0n0m0l0m0j0q0l0o0l0m0n0m0n0k0n0k0r0g0t0g0r0e0p0i0p0k0n0k0p0i0p0k0n0k0n0m0n0k0n0m0n0k0p0k0r0g0t0c0r0g0p0i0n0k0p0k0n0k0l0m0j0q0f0s050w0g0q0k0o0g0s0e0u0m0m0o0m0i0q060u0m0m0i0s0c0s0c0u0c0u0e0u0i0q0g0q0e0u0i0q0c0u0c0u0a0u0c0u080u060w040w040w060w040u040w060w040w040w040w010w070u090u070w070u090w070u070u090w0d0s0f0s0h0q0h0q0l0o0l0o0n0m0n0k0n0k0p0k0n0m0j0o0h0q0h0q0j0q0l0o0n0k0p0k0p0g0r0g0t0e0r0e0t0c0r0g0n0k0r0i0r0g0r0e0r0e0t0e0r0e0t0c0t0c0t0c0r0c0t0c0t0c0t0c0r0e0p0k0r0e0v060t060v080v060t060v060v080t060v060v080t060v060v060t080v060v060t030t090v040t060v060v000v000v020v0a0t020v000v050t090v000v040v040v040v040v000t0b0p0h0v010v040t060v040p0g0f0s0d0u0f0s010w020w040w020u040w020w040w020w040w020w040w020w040w020w020w090u050u020w030w0f0s0l0m0n0m0r0i0n0k0f0q060u0s0c0w020w020w020w020w010w030w030w030w010w030w030u0a0s070q0h0u030w010w010w000w020w000w020w000w050u090s0f0q0j0q0f0w050w030w000u080w010w050w050u050w010w080u000m0n0i0p0s0f0u070w070u050w070u090k0n0i0p0u0f0u070u090o0j0a0t0a0v0a0t0a0t0a0t0e0t0e0r0g0r0k0p0k0l0u0d0u050w030u0e0q0g0i0q040w040u040w020w040w0i0q0q0k0q0i0u040w050w030w030w040q0f0s0f0u070w070u070w070u070w070w050u070w050w040u040w060w060u0a0o0m0g0s0a0u060w040w060u020w000w050w050w010w020w0b0s0h0s070u030w050w030w070u0b0u0h0q0l0o0n0k0n0k0p0k0n0k0p0k0p0k0n0k0l0o0l0m0p0i0t0c0t0a0t0c0l0m0b0u030w000w020w000w000w030w090u0f0s0h0q0h0q0j0q0n0k0v060v010t070t0b0n0l0b0t0b0t090r0d0t0r050d0s0h0q0t0a0t0e0d0s090u070w050u030w000w010w0f0s0h0q0h0q0j0q0t0c0t040v060v010t090r0f0l0n0f0p0d0t0d0r0d0r0j0p0t090v010v050j0n0j0l0t050v050t0d0p0h0n0h0p0j0p0j0n0l0n0j0l0l0n0l0n0l0v070t050j0n0f0r0d0t0h0p0h0p0b0t030v030t030v0c0t0q0f0s0f0w050w040u080u0e0g0q0g0s0m0o0m0m0m0o0i0q0i0q0m0o0q0k0q0g0u0e0u0c0w000u050w070u09020t050v050v050t070v0b0t0f0p0n0l0n0j0n0l0n0j0d0t0b0t0f0r0h0p0f0p0l0n0r0c0t0a0v060t080v040t0b0t090v010t060t0c0t0a0v0a0t060v060v040v040v040v020v040t020v040v040v060v040v040v040v040t040v040v040v040v020t090r090n0m0h0q030w000w030u090w0b0u0d0s0h0q0l0m0r0i0r0e0t0e0t0a0t080v040v080t0c0p0i0n0k0l0o0n0m0n0k0n0k0p0k0n0k0r0i0t060v060v060p0g0f0s0f0s0j0q0p0g0t080v040v060v040v040v060r0c0j0q0n0k0r0g0n0m0j0o0l0o0l0m0p0k0p0i0r0g0p0g0v000t050v010v020t0a0t0e0r090v010v020v000v020v020v020v020v020v000p0h0p0h0r0f0t0d0l0j0d0t0d0r0f0r0n0l0r090r0i0p0i0t0c0t060v060v08090s040w040w0a0u0m0m0o0m0s0e0w060w060u0c0q0g0q0k0o0k0g0s040w020w010w0h0o0p0k0v040v020v020v020v000t08090s0k0o0s0e0s0g0o0k0q0k0o0m0o0k0q0k0s0e0u0c0q0k0o0k0o0k0u0e0u040w040w010w030w010w030w030w030w010w020u0a0i0o060w0g0s0c0s050w090u0b0u0d0s0h0q0l0o0p0i0t0c0v060t040v020v000v000v020v020t0a0t0e0t0c0t080v040v040v040v060t040v080t0a0t0e0r0e0r0e0t0g0p0g0b0u000u0e0u0s010s0f0w050q0i0m0m0o0o0m0m0o0m0q000m0n0m0l0m0n080t010v0i0p0k0n0m0n0m0l0w090w000w010q0g0i0q0k0q0c0s060w0e0s0i0s0a0u0e0u0g0s0g0q0c0u0c0u0a0u060w060u060w040w010w0d0s0d0u0j0o0v060t020v020v020p0f0h0r0b0t0b0t0f0p0j0p0r06070w0h0q0j0o0l0o0j0o0j0q0l0o0p0e0v020v040v000v020v020v020v020v020v010p0f0p0l0r0b0r0d0l0p0f0p0f0r0f0r0f0r0h0p0t030h0q090u0d0u0b0u0f0s0d0s0h0q0f0s0h0q0h0q0f0s0d0u0l0o0l0m0j0o0n0o0p0e0v020v000v000v000v020v010n0j0j0p0j0p0d0r010v010v010v000v010v060t0c0t0a0t0a0t020v020v000v050v0t050r0e0p0i0p0i0r0g0r0g0r0g0r0e0t0e0r0c0r0g0p0k0p0i0r0g0r0e0t0c0r0g0r0g0t0c0t060v060n0m0l0m0p0i0r0i0p0g0r0g0r0g0r0g0r0e0t0e0r0e0t0e0t080v020v010v000v030l0n0f0p0h0p0d0t050t040v0e0r0i0r0k0n0k0p0o0l0m0l0q0j0q0j0q0f0s0d0w010w000w020w000u0b0m0l0m0n0q0j0u0b0s0d0s0f0s0f0s0d0s0f0s0f0u090w050u070w070s0d0q0j0s0f0s0b0u0d0s0f0q0h0s0d0u0b0w090s0b0u0d0s0d0s0f0s0d0u0d0s0d0s0f0u0b0s0d0u0b0u090w070u070u0b0s0h0q0h0s0b0w070u070w050u090q0h0s0f0u0b0w090u050w070u070u090u0d0q0h0g0r0f0r0h0p0p0h0t0b0t090f0p0h0p0r0d0t0d0t070t0c0v020v000v000v000v000v000v000v000t050r0d0p0j0n0l0j0p0f0r0f0p0n0h0v000v000v000v000v000v020v000l0g080u0a0u0a0w0a0u010w090u0j0m0v020v020v010t090n0l0n0j0t090n0j0f0r0h0r0f0r0h0n0n0n0r0d0t040t0a0v0a0t020v040t0c0n0k0t0c0v020v020v040t0a0r0c0r0f0v060t080v060v060v040t080t0a0r0e0v0a0t080t0a0t0c0v060v040v040t080v080t0a0t080v000v020r0g0r0e0v080v060v040t060v020v000v000v020t080v0a0v010v010v010v020p0g0r0g0t0c0t0a0v040v020v000v000v000v040t0c0r0c0v080v000v020v020v020v020v020r0c0t080p0h0r020t0c0t060v010v050v030v020v040t040v040v030v010v030v060p0i0f0o080w0m0k0u0b0s0b0u0b0w000s0e0s0g0s0e0s0g0k0o080u020w0f0s070u020w0c0s0s0g0w040w040w040w040w040u060s0g0s0g0u040w040w040w020w040w040w040w020w040w040u040w020w040w040w040w020w040w040w060q0g0o0k0k0q0e0s0f0o0r0g0t0c0t080v040v020v000v020v000v000v000v010v000v000v010v010v010v020t0c0t020v010v010v010v010v010v020v020v02070u0a0u0c0u080u0d0u0f0s0p0i0r0c0v060r0d0r0f0p0j0r0d0t070v050t090h0p0d0t0d0r0f0r0h0p0h0p0j0p0p0h0t050t0c0p0k0r0e0t0c0r0c0r0g0r0g0p0i0p0k0n0m0j0o0j0o0p0k0t0c0t080v080t060v040v060v010p0h0n0j0n0l0j0n0b0t090t070t0b0t0p0d0r0e0n0k0p0k0n0m0p0k0r0e0v060t060r0g0p0k0n0k0p0i0n0k0t0e0t030v070v050t050v070p0f0l0n0l0n0d0r000v000v000v020v040v050t0j0n0l0n090t000v000v040v0o0h0u090u0f0q0h0q0h0q0h0u070w010w010u0b0q0j0q0h0s0f0s0d0s0f0q0h0q0h0q0j0s0f0s0d0u090w070u070w000s0e0m0o0s040s0f0u0d0u050w030w010o0d0j0p0h0n020p0q0h0q0h0q0h0q0j0q0h0s0d0w000w020w020w040w000w000w000w010w010w030w010w010w030w010w030u030w030w030w000w020w020w000w030w050w010w020w040w020u020w000w050w070u070w070s0d0w070w000u040w000w010w050w070u050w070w050u070w050u090u090w080u0a0u080q0h0m0n0q0h0w070w000w020w000w020w000u090m0l0s0f0w010w010w000w030u070w070u050w090s0b0w070w000w000w000w010u0b0q0h0s0b0w030w070s0d0u0d0u090u050w030w030w050u070u0b0u090u0b0u090u0b0u090w070w010w030g0n000v010v020v0e0r0m0l0o0n0m0l0m0l0m0n0c0t080v0c0r0i0p0o0l0o0j0q0j0o0j0q0j0o0l0o0j0q0j0u090u040u0a0u070q0h0o0j0q0h0w030s0g0s0g0s0g0q0i0s0g0s0g0u080m0l0o0l0s090w010w010w000w000q0i0o0m0q050k0n0k0p080t0c0t0g0r0g0r0g0r0g0p0i0p0k0p0o0j0u0d0o0l0k0l0m0n0m0n0q0h0u070w070q0j0o0h0w070w010w010w050i0n0c0t0c0t0c0r0c0t0e0t0k0p0q0f0u090q0j0e0r0e0r0k0p0o0j0s0h0q0f0u0d0u0b0u090q0h0m0n0k0n060t010v030v0p000r0e0v0a0v010r0d0n0j0l0n0h0p0d0r0b0t090t0b0t090t0f0r0h0r0f0p0l0l0l0n0d0t0d0p0j0p0l0n0l0n0n0j0n0l0f0r0f0r0f0p0j0p0l0n0l0l0n0j0p0j0n0j0p0j0n0j0l0n0j0p0h0p0j0n0j0p0j0n0d0t070t070v0l0l0n0l0n0l0n0j0t070v030v010v010v020a0i0w0a0u080u080w0a0s0c0k0q0g0s060u040w060w040w090u0j0o0p0k0r0e0t0a0v060d0q000w0d0s0l0o0n0k0t080v000v000v000v000v000v000v020v000v000v000v070p0f0v010v000v010v000v000v000v000v000v010v000v000v070r0d0r0f0t090v070t090r0d0p0j0j0n0h0p0h0p0h0r0h0p0f0r0b0r0a0t0m0n0m0n0m0l0g0r010t0n0j0r0f0n0j0h0r090t050v010v000v0a0r0o0n0m0l0o0l0s0b0w050w010w010w020o0f090r0h0r0j0n0j0p0j0n0l0n0d0t090t050t030v010v030v010v010v030v000v0k0j0w090u090u070w070w030w010w010u030w090u090u050w080u0a0w080u060w040w040u080w0c0u0a0u080w080u080w060w040w020w020w000s09040v010v010v010t010v030v010v010v010v010v060v0e0r0c0t0g0r0g0r0g0r0o0j0w000w000w020u080o0k0m0o0m0o0k0o0i0q0i0s0g0s0g0q0g0s0g0s0g0s0g0s0g0q0g0s0i0s0k0o0o0k0o0m0e0s0g0u0g0q0g0s0g0s0g0s0g0s0g0s0e0s0m0o0k0o0i0q0i0q0i0q0k0q0i0q0i0q0k0q0m0m0k0q0a0u0a0w0e0s0k0o0k0o0k0q0g0s0a0u030w0d0s0f0s0f0s0l0m0v040v020v020v010p0j0l0l0n0j0n0l0v030r0c0p0k0h0q060w0g0q0g0s0i0s0i0q0m0m0o0m0m0o0m0m0m0o0m0m0m0o0m0m0m0o0m0o0m0m0o0o0k0o0k0o0i0q0g0s0e0s0e0u0e0u0c0s0e0u0g0q0q0i0m0o0g0q0g0s0i0s0i0q0k0q0a0u040w060u0m060k0p0i0p0i0p0i0p0g0r0k0p0o0j0u0b0s0f0m0n0m0l0k0p0m0n0o0j0u050w030w030q0h0k0n0g0r0a0v060t060v0c0t0k0n0i0p0k0n0k0p0c0t0a0r0w050w050w030u090q0f0o0l0k0n0m0p0m0l0q0j0q0h060l0l0n030v0h0l0t0b0f0r0h0p0h0p0f0r0j0p0d0r050v050t0h0r0b0r010v030v030v010v030v010v030v010v020v080t060v000v000v080t0c0t0a0t0a0t0c0t0a0t0a0v0c0t0a0t080t040v080v0c0t0g0p0k0p0i0p0k0p0i0p0i0p0e0r0a0t0a0v0g0p0k0p0g0p0c0t0g0r0k0p0k0p0i0n0k0p080v0c0t0i0n0k0p0k0p0k0n0k0p0i0p0k0n0k0p0k0p0k0n0i0p060t010v020v080v0e0r070t0h0p0f0r030v0a0t0c0t010v010t030v010v030v010v030v010v010v080t080v010v030t030v040v0c0t0a0t060v020v000v010v060t0e0t0k0n0u070q0i0a0u040w010w0f0s010u040w020w040w040w040w040w020w070u070w010w040u0k0o0e0s070u0b0u0a0u0e0s0a0u040w000w070u090u020w040w0k0g0u0b0u0b0s0f0q0h0s0h0q0f0u0b0w050w000w010w000w010w000w010w020w000w030u090q0f0q0l0m0l0k0n0o0l0q0h0u0b0w030q0g0q0k0q0k0k0o060u020w010w0j0o0p0i0r0i0l0m0l0o0l0m0j0q0a0u0s050s0d0w090u030w020w000w070s0d0u0b0u090u090q0j0i0p0i0p0m0l0s0f0o0j0o0l0q0h0s0f0u0b0u0d0s0d0s0f0o0j0o0j0s0h0q0h0s0f0q0h0o0j0o0l0m0n0k0n0k0p0e0r0g0r0g0r0e0r0g0t0e0r0g0r0g0r0e0r0g0r0e0r0a0v0a0t0a0t0g0r0g0p0i0r0i0p0i0r0g0p0i0p0c0t080v080t0c0t0i0p0s0f0m0l0c0t0c0t0e0r0e0r0g0r0i0r0i0p0q0j0o0j0c0r0e0t0e0r0e0t0g0r0g0r0e0r0e0r0c0t0g0r0i0p010v030v030v030v030v030v030v030v050t0h0p0f0p050v030v050v050t050v090t0f0r0h0p0h0r0f0p0b0t0b0t0j0n0h0r0h0p0j0p0j0l0l0n0n0l0l0n0l0l0n0l0n0j0p0j0n0l0n0j0p0h0v010v000v050t090t090v030v000v010v010t070t090v000v080t080v060t080v080t080v060v080t080v080t060v080t080v080t080t0a0t0c0t0c0t0c0t0c0r0g0p0i0r0g0p0i0r0i0r0c0t0c0t0c0t0c0r0c0t0c0h0b0c0t0i0p0k0p0k0n0k0n0q0l0q0h0q0f0s0f0s0h0o0j0s0f0s0b0u0d0u0b0s0d0u0d0s0d0s0f0s0d0s0f0s0f0s0d0w070u070u0d0q0f0w070w050u070w050w050w010u040w020u090q0h0w060w040u030w000u0a0u0c0u0a0w080w060u080u080w0c0u080w080q0g0s0i0q0i0q0i0q0i0q0i0s0i0q0i0q0i0q0i0g0s0g0s0k0q0i0q0i0q0k0q0i0q0k0q0g0q0a0u080w0e0u0e0s0e0s0e0s0e0u0e0s0e0u0c0s0c0u0e0u0a0u0c0u0c0u0g0q0s080m0l0i0r060t0a0t0o0n0m0l0k0n0o0l0m0n0k0n0m0n0k0n0k0p0m0n0k0n0m0l0q0j0o0l0o0j0i0p0k0p0i0p0i0p0u0d0q0h0i0r0g0p0i0p0m0n0o0j0q0l0o0j0q0j0o0j0q0j0o0j0q0j0o0j0o0j0q0j0o0j0q0j0q0h0s0f0s0f0q0f0s0f0s0h0q0f0s0h0q0h0s0d0u0b0u0b0u090u090w070u070w070w070u05"],[0.8686,4356,1798,"0p0k0p0g0v080t080v0a0p0i030u0i0q0a0u080w080u0a0u050w0b0u0b0u090u0b0u0h0q0j0o0h0q0j0q0h0q0j0q0h0q0j0q0p0i0r0g0n0k0l0o0l0m0r0g0v080t080l0o0j0q0j0o0l0m0p0k0p0i0p0k0t0a0v040v060v040t010t0d0p0h0n0j0p0j0n0l050t010v010v010v000v020v0c0t0i0r0i0n0k0p0k0p0g0r090n0t0b0p0h0l0n0f0r070t070v070t0l080j0q0j0o0j0q070u030w050w0d0s0l0m0j0o070w0b0u0d0s0f0s0h0q0f0s0d0s0b0u090u090w0b0u0b0s0d0u0f0s0b0u070u050w070u050w070w070u000w000w090w090u000w020w040u060w0a0u0e0u0c0u0e0s0e0u0i0q0o0k0o0m0q0k0s0g0u060s0i0k0o0k0q0k0o0o0m0q0i0s0g0s0e0u0a0w0a0u0a0u0c0s0c0w000w030w050w030w030s0e0o0k0s0g0u0a0u0a0u0c0u0c0w000w030w050w030u050w030w030w040s0e0u0c0w010w010w030w010w000w040w060u040w020s0h0s090w020w050u0b0u0b0u090u090u090w090u090s0b0o0l0o0l0u0d0u070u090w090u070u090q0j0m0l0q0j0u0b0u0b0u0b0s0b0u0d0u0d0s0d0s0f0q0h0o0j0q0j0o0j0q0j0o0j0q0j0m0n0k0n0k0p0k0n0g0r0a0t0c0t0c0t0c0t0c0r0c0t0c0t040v010v010v010v0c0t060t030v030v070t0n0l070v030v010v0h0p0h0p030t030v070v0n0l0h0p0d0r0d0r0d0t0d0r0f0r0h0p0n0l0n0l0n0l0l0l0p0j0t030v060r0e0p0k0n0k0r0g0t0c0t060v020v050t0b0r0f0p0f0r0h0p0h0b0r030v010v010v010v010v020v060v020v0p0d0v000v000v010v000v010v030v030v000v020v080t0c0r0c0v060v040v060t06"],[0.9029,5217,805,"030w050w070w050u070w050u070w070u070w090u070u090w090u0d0s0f0s0d0s0d0u070u070w0b0s0f0u0d0s0d0s0d0s0d0u0d0s0b0u0f0s0j0o0j0q0b0u0d0s0f0s0f0q0h0s0l0o0l0m0p0k0n0m0j0m0h0s090u090u0n0k0p0k0p0i0r0i0r0e0p0i0l0m0f0s0f0s0d0s0f0s0d0u070u070w070u070w070u090u070w090u090u050w0k0o0q0g0s0i0g0q0i0q0w080u000q0h0o0l0o0l0s0f0u0b0s0b0q0j0m0l0m0l0o0n0m0l0o0l0o0j0q0h0s0f0u0b0u0b0k0n0k0p0m0n0o0j0q0h0s0f0q0j0q0h0q0j0o0h0q0j0o0l0m0l0o0l0o0j0q0h0q0j0q0h0q0h0q0j0q0h0o0l0o0l0m0j0o0l0o0l0o0l0m0l0o0l0m0l0o0l0m0l0o0l0m0l0o0n0m0l0o0j0o0l0o0j0o0l0m0l0m0n0k0p0k0n0k0n0o0n0o0j0q0h0o0l0g0p0i0r0g0r0g0p0i0r0g0r0i0p0k0n0o0l0o0j0m0n0g0p0g0r0i0r0g0r0g0p0k0p0o0j0i0p0g0r0g0r0g0p0g0r0g0r0e0t080t040v080t0g0r0g0r0m0n0q0h0q0h0e0r080v080t080t080v060v060t020v020v010v000v020v040v040v0a0t020v080t0e0t060v040v010v030t030v020v0a0t020v050v050v030t050v050v0b0r0n0l0j0p0h0n0t0b0v010p0g0n0m0t0a0t0a0t0c0t0a0v0a0t0a0r0c0p0k0n0m0l0m0l0m0n0o0l0m0n0k0r0i0p0i0p0i0p0i0p0k0l0m0l0m0n0m0p0k0p0i0p0i0p0i0l0o0h0q0j0q0h0q0p0k0r0e0r0g0l0m0f0s0h0q0j0q0h0q0j0o0j0q0j0o0l0o0j0o0j0q0h0q0h0q0h0q0j0q0h0q0j0q0j0o0j0o0l0o0l0o0l0o0f0q090u090w0b0s0b0u"],[0.1044,4254,2713,"0v040t060v060v040v060v030t070v030v030v030v030t070r0d0r0h0p0h0p0j0n0h0n0l0l0n0j0p0h0p0h0p090t050v030v070t0l0l090t030v010v030v060v040r0h0p030v010v020v060v080t0a0v0e0r0q0h0u090u080u0a0u0e020u0a0s0u0c0w040w040w040u060w0a0k0m080w0g0s0i0q080u010w0d0s060s0i0q080w080u0c0u0i0q0s0g0u0c0u0a0w060w020w000w030u070u090q0j0s0d0u070w070u090u0b0q0h0o0l0s0d0s0f0q0h0s0f0s0f0s0d0u0f0s0f0q0f0s0h0q0f0s0f0w000u0a0s0c0c0u020w010w090u0d0s0h0s0f0s0f0s0h0q0j0q0j0o0l0m0n0m0p0k0n0k0p0i0r0i0p0g0t0g0t080t080v080v080t080p0g0f0s0p0g0v030v020t060v040v06"],[0.0675,4852,2018,"010w0d0s0t0c0t0c0r0c0r0g0l0m0h0s0f0s0d0s0f0s0f0s0d0s050w020u0i0o0o0b0e0t0i0p0g0r0i0p0k0p0u000w020w030g0o020w040w020w040w020w000w070u0d0s0h0s0h0q0h0q0l0o0p0i0p0i0r0g0p0i0r0g0t0a0v000t090r0d0t0d0t090t0b0p0f0j0n070v030v030v030t030v030v010v030v040v0a0t080t060v040v0a0t0k0p0k0n0i0p0m0n0m0l0s0h0u090s080s060m0n0m0n0m0l0o0l0s0d0w010u080w080u060m0i"],[0.869,4511,2055,"0s0f0s0d0u050k0o0i0s070s0j0q0h0q0j0o0j0q0h0q050w000w0b0s0h0q0j0q0h0q0h0q0l0o0p0i0r0i0n0k0p0i0l0o0b0s0l0o0n0m0l0m0j0q0j0o0n0m0t0c0t080v080t020d0r0j0p030t030v010v010v040v0i0p0k0p0i0p0k0n0m0n0o0l0m0l0k0p0k0n0k0p0i0p0o0j0w070u070w070u070u090o0l0k0n0i0p0k0p0m0n"],[0.7229,2436,2390,"0v010v000v000v000v030r0d0p0h0p0f0v030v000v000v000v000v000v020j0c0m0o0k0o0m0o0i0q0g0s0i0q0s0g0s0g0q0i0o0k0o0m0s0e0u0a0w040w040u040w060w080u080u0c0u0a0u080w060w060w040u020w020w040w010o0l080t000v0b0t0d0r0j0n0n0l0n0j0p0j0t0b0t070t070r0f0l0l0r0d0v01"],[0.6704,2566,2686,"090j0t070v070t070t070v070p0f0t0b0v000t000v000v000v000v010t070p0f0v030v000v000v000t000v000n0g020u0u080w040w040s0c0q0i0u0c0u060w040w020w040u040w020w020w000w020w020u000w020w020w000w01"],[0.2591,3451,3659,"0s0f0e0r0e0t030t0l0n0l0l0n0n0l0l0l0n0l0n0h0p0r0h0v000n0k0l0o0l0m0l0q070u000w080u0o0m0q0k0o0k0q0m0o0k0u0a0w030w01"],[0.2653,3260,3810,"0f0p0n0j0n0l0n0l0l0l0l0n0j0p0j0n0n0l0n010c0u0c0u0e0u0c0u080u080w060w0m0i0w030w030w05"],[0.8519,4009,1742,"0l0m0l0o0h0q0h0q0h0q0d0s090u0s080w030o0j0o0l0m0l0m0n0k0l0m0n0k0n0k0p080p0t020v020v04"],[0.523,646,4587,"0m0h000v010v0f0p0l0n0l0n0h0k090w0b0s0h0s0l0m0l0o0n0m040q0u080i0p0m0n0u090w02"],[0.6324,2811,3672,"0j0q0f0u0b0u010u0s0e0w010w090u0d0o0l0e0t0c0t0e0t0a0t070r0v050t0c0r0g0p0m"],[0.6178,2362,3835,"0r0e0l0o0j0o0j0o070u040w0e0q0s0b0m0n0k0n0k0n0m0n0k0n0k0n090h0v00"],[0.1262,3750,3307,"0j0n0n0l0p0l0n0l0n0l0p0h0b0s0a0u0i0s0i0q0i0s0k0q0o0m0u040c0t"],[0.272,3098,3812,"0w04030v090v0d0t0l0n0l0n0p0h0n0k0l0q0j0q0g0s0o0k0u0g0u0a"],[0.6378,3047,3576,"0d0s050s0u050u0b0s0d0s0f0o0h020v070t0t010v020p0e0d0s"],[0.1262,3556,3342,"0b0t0d0t0p0f0v030t080j0q090w000w0q0e0w030w030y05"],[0.8686,4181,1963,"0v070n0m0j0q0j0o0b0u0e0u0m0m0m0n0i0p0k0p0k0p0g0r"],[0.2473,3774,3483,"0r0b0t000v060p0e0j0o0b0s040o0u000w030u050k0l0i0p"],[0.2536,3654,3518,"010v090t0r090t060v060t060b0i0m0m0s0g0w020w02"],[0.3529,2520,4642,"0c0r080t040t030v0b0p0l0m0f0q010u020w000u080s"],[0.7801,3321,3138,"0f0o000s060u0c0o0k0h0i0n0i0l0i0l050n0n0f0p01"],[0.743,2725,2384,"0f0l0h0h0h0j0l0d090m020q0c0o0g0m0g0m0o040g0j"],[0.8778,4632,1655,"0j0g0d0m030q0c0k0o0a0q040c0n080n080n010p0p05"]];
+
+  /* Apparition : le contour du bonhomme se dessine d'un trait (nerveux, qui bave un peu, comme un croquis qui se précise),
+     puis, le trait fini, le plein monte en fondu. Les tracés sont les contours du dessin complet (assets/doodle-full.png). */
+  const ddIntro = (() => {
+    const FW = 3064, FH = 2464;                             // cadre du dessin complet : les tracés sont en demi-pixels de ce cadre
+    const T0 = 250, TD = 3000, TF = T0 + TD + 300, FILL = 1250, END = TF + FILL + 250;
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const smooth = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
+    const easeP = u => { u = clamp01(u); return 0.5 - 0.5 * Math.cos(Math.PI * u) + 0.012 * Math.sin(6 * Math.PI * u) * Math.sin(Math.PI * u); };   // la main hésite un peu, sans jamais reculer
+    const NT = new Float32Array(512); for (let i = 0; i < 512; i++) { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; NT[i] = v - Math.floor(v); }
+    const vn = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (NT[i & 511] * (1 - u) + NT[(i + 1) & 511] * u) * 2 - 1; };   // bruit de valeurs, lisse
+    const inv = p => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (easeP(m) < p) a = m; else b = m; } return (a + b) / 2; };
+
+    const TR = DD_TRACE.map(([t0, x0, y0, s]) => {
+      const n = s.length / 4 + 1, xy = new Float32Array(n * 2 + 2);
+      let x = x0, y = y0, len = 0;
+      xy[0] = x / 2 / FW; xy[1] = y / 2 / FH;
+      for (let i = 1; i < n; i++) {
+        const a = parseInt(s.substr(i * 4 - 4, 2), 36), b = parseInt(s.substr(i * 4 - 2, 2), 36);
+        x += (a & 1) ? -((a + 1) >> 1) : (a >> 1); y += (b & 1) ? -((b + 1) >> 1) : (b >> 1);
+        xy[i * 2] = x / 2 / FW; xy[i * 2 + 1] = y / 2 / FH;
+        len += Math.hypot((xy[i * 2] - xy[i * 2 - 2]) * FW, (xy[i * 2 + 1] - xy[i * 2 - 1]) * FH);
+      }
+      xy[n * 2] = xy[0]; xy[n * 2 + 1] = xy[1];             // le tracé est fermé
+      return { t0, n, xy, len, ts: 0, dur: 0 };
+    });
+    const speed = TR[0].len / TD;                           // le grand contour est tracé d'un seul geste ; les petits partent quand il passe près d'eux
+    TR.forEach((c, k) => { if (k) { c.ts = T0 + TD * inv(c.t0); c.dur = Math.max(380, Math.min(1400, c.len / speed * 2)); } });
+
+    let wrap, cv, cx, hc, hx, cw = 0, ch = 0, ink = '#0B0B0B', raf = 0, t0 = 0, filling = false, lastDrawn = false, done = false, started = false;
+    let HX = 0, HY = 0;
+    function size() {
+      if (!wrap) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(2, Math.round(wrap.clientWidth * dpr)), h = Math.max(2, Math.round(wrap.clientHeight * dpr));
+      if (w === cw && h === ch) return;
+      cw = cv.width = w; ch = cv.height = h;
+      hc.width = Math.ceil(w / 5); hc.height = Math.ceil(h / 5);
+      if (lastDrawn) render(TF);
+    }
+    let QX = new Float32Array(4096), QY = new Float32Array(4096);
+    function prep(c, k, p) {                                // points du tracé, déplacés par le « jitter » (bruit lent + grain fin)
+      const n = c.n, bx = p.seed * 37.1 + k * 5.3, by = bx + 91.7, xy = c.xy, a = p.amp;
+      if (QX.length < n + 1) { QX = new Float32Array(n + 1); QY = new Float32Array(n + 1); }
+      for (let j = 0; j <= n; j++) {
+        const jn = j % n;
+        QX[j] = xy[j * 2] * cw + a * (vn(jn * 0.17 + bx) + 0.35 * vn(jn * 1.9 + bx + 50));
+        QY[j] = xy[j * 2 + 1] * ch + a * (vn(jn * 0.17 + by) + 0.35 * vn(jn * 1.9 + by + 50));
+      }
+      return bx;
+    }
+    function trace(g, c, frac, w, alpha, press, bx) {
+      const n = c.n, m = frac * n;
+      if (m <= 0 || alpha <= 0.002) return;
+      const full = Math.floor(m), part = m - full;
+      g.globalAlpha = alpha; g.lineJoin = g.lineCap = 'round';
+      let lx = QX[0], ly = QY[0];
+      for (let a = 0; a < full; a += 10) {                  // par paquets de 10 points : l'épaisseur varie doucement, comme la pression du stylo
+        const b = Math.min(full, a + 10);
+        g.beginPath(); g.moveTo(lx, ly);
+        for (let j = a + 1; j <= b; j++) g.lineTo(QX[j], QY[j]);
+        lx = QX[b]; ly = QY[b];
+        g.lineWidth = w * (1 + press * vn(a / 12 + bx * 0.3));
+        g.stroke();
+      }
+      if (part > 0 && full < n) {
+        const nx = QX[full + 1], ny = QY[full + 1];
+        g.beginPath(); g.moveTo(lx, ly); lx += (nx - lx) * part; ly += (ny - ly) * part; g.lineTo(lx, ly); g.lineWidth = w; g.stroke();
+      }
+      HX = lx; HY = ly;
+    }
+    function render(t) {
+      const boil = Math.floor(t / 90) % 5;                   // le trait « bout » : une nouvelle version toutes les 90 ms
+      const q = smooth((t - (T0 + TD * 0.78)) / (TD * 0.22 + 300));   // 0 : trait nerveux · 1 : trait posé (identique au contour du survol)
+      const tail = smooth((t - (T0 + TD)) / 300);           // ce qui ne fait pas partie du dessin final s'éteint
+      const U = cw / 928, base = cw * 6.7 / FW, wMain = base * (1 + 0.55 * (1 - q));
+      cx.globalCompositeOperation = 'source-over'; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cw, ch);
+      hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(1 / 5, 0, 0, 1 / 5, 0, 0);
+      cx.strokeStyle = hx.strokeStyle = cx.fillStyle = ink;
+      const main = { amp: 2.1 * U * (1 - q), w: wMain, alpha: 1, seed: boil, press: 0.35 * (1 - q) };
+      const halo = { amp: main.amp, w: wMain * 3.4, alpha: 0.5, seed: boil, press: 0 };
+      const s1 = { amp: 4.2 * U, w: base * 0.7, alpha: 0.7 * (1 - tail), seed: boil + 2, press: 0.25 };
+      const s2 = { amp: 3.2 * U, w: base * 0.5, alpha: 0.55 * (1 - tail), seed: boil + 4, press: 0.25 };
+      for (let k = 0; k < TR.length; k++) {
+        const c = TR[k], f = k === 0 ? easeP((t - T0) / TD) : easeP((t - c.ts) / c.dur);
+        if (f <= 0) continue;
+        if (tail < 1) {
+          let bx = prep(c, k, s1); trace(cx, c, clamp01(f - 0.035), s1.w, s1.alpha, s1.press, bx);
+          bx = prep(c, k, s2); trace(cx, c, clamp01(f - 0.07), s2.w, s2.alpha, s2.press, bx);
+        }
+        const bx = prep(c, k, main);
+        if (tail < 1) trace(hx, c, f, halo.w, halo.alpha, 0, bx);   // le halo suit exactement le trait principal
+        trace(cx, c, f, main.w, main.alpha, main.press, bx);
+        if (k === 0 && f < 1 && tail < 1) { cx.globalAlpha = 1 - tail; cx.beginPath(); cx.arc(HX, HY, wMain * 0.95, 0, 6.2832); cx.fill(); }
+      }
+      if (tail < 1) { cx.globalCompositeOperation = 'destination-over'; cx.globalAlpha = 0.5 * (1 - tail); cx.drawImage(hc, 0, 0, hc.width, hc.height, 0, 0, hc.width * 5, hc.height * 5); cx.globalCompositeOperation = 'source-over'; }
+      cx.globalAlpha = 1;
+    }
+    function end() {
+      if (done) return; done = true; cancelAnimationFrame(raf);
+      removeEventListener('resize', size);
+      ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => removeEventListener(ev, skip));
+      wrap?.remove();
+      doodleBox.classList.remove('dd-intro', 'dd-filling', 'dd-fast');
+    }
+    function skip() {                                       // un geste de l'utilisateur : on passe directement au plein
+      if (done || !started) return;
+      cancelAnimationFrame(raf); filling = true;
+      doodleBox.classList.add('dd-fast', 'dd-filling');
+      cv.style.transition = 'opacity .5s ease'; cv.style.opacity = '0';
+      setTimeout(end, 700);
+    }
+    function loop(now) {
+      const t = now - t0;
+      if (t < TF) render(t); else if (!lastDrawn) { lastDrawn = true; render(TF); }
+      if (t >= TF && !filling) { filling = true; doodleBox.classList.add('dd-filling'); }
+      if (t >= TF) cv.style.opacity = String(1 - smooth((t - (TF + FILL * 0.55)) / (FILL * 0.45 + 150)));
+      if (t >= END) return end();
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (started || done) return; started = true;
+      if (reduced || current?.view !== 'accueil') return end();
+      try {
+        wrap = document.createElement('div'); wrap.className = 'dd-draw'; wrap.setAttribute('aria-hidden', 'true');
+        cv = document.createElement('canvas'); wrap.appendChild(cv); dd.appendChild(wrap);
+        cx = cv.getContext('2d'); hc = document.createElement('canvas'); hx = hc.getContext('2d');
+        if (!cx || !hx) return end();
+        ink = getComputedStyle(root).getPropertyValue('--ink').trim() || ink;
+        size(); addEventListener('resize', size);
+        ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, skip, { passive: true }));
+        t0 = performance.now(); raf = requestAnimationFrame(loop);
+        setTimeout(end, END + 4000);
+      } catch (e) { end(); }
+    }
+    setTimeout(end, 30000);                                 // sécurité : quoi qu'il arrive, le bonhomme finit par apparaître
+    return { start, end };
+  })();
 
 
   /* ---------- Header : caché en haut de l'accueil ---------- */
@@ -2857,7 +2961,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       .catch(() => {});
   }
 
-  /* ---------- Loader : remplissage du gris au noir ---------- */
+  /* ---------- Loader : une page de papier, levée dès que tout est prêt ; le bonhomme se dessine ensuite sur l'accueil ---------- */
   const loader = $('#loader');
   function start() {
     show(resolve(location.hash));
@@ -2868,29 +2972,22 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     start();
   } else {
     lenis?.stop();
-    const fill = $('#ld-fill');
-    const t0 = performance.now(), MIN = 1600;
+    const t0 = performance.now(), MIN = 350;
     let ready = false, done = false;
     Promise.all([document.fonts?.ready, new Promise(r => addEventListener('load', r, { once: true })), contentReady]).then(() => { ready = true; });
     setTimeout(() => { ready = true; }, 4500);
     const finish = () => {
       if (done) return; done = true;
-      fill.style.clipPath = 'inset(0 0 0 0)';
-      setTimeout(() => {
-        loader.classList.add('out');
-        lenis?.start();
-        start();
-        setTimeout(() => loader.remove(), 800);
-      }, 250);
+      loader.classList.add('out');
+      lenis?.start();
+      start();
+      ddIntro.start();
+      setTimeout(() => loader.remove(), 800);
     };
     loader.addEventListener('click', finish);
     (function tick(now) {
       if (done) return;
-      const k = clamp((now - t0) / MIN, 0, 1);
-      const shown = ready ? k : Math.min(k, 0.88);
-      const e = 1 - Math.pow(1 - shown, 2);
-      fill.style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`;
-      if (k >= 1 && ready) finish(); else requestAnimationFrame(tick);
+      if (now - t0 >= MIN && ready) finish(); else requestAnimationFrame(tick);
     })(t0);
   }
 })();
