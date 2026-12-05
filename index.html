@@ -234,7 +234,7 @@ main.is-leaving{opacity:0}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 /* Le bonhomme : deux masques de dessin (ils prennent la couleur du texte) : le plein, et son contour fin (assets/doodle-outline.png).
    Au survol, le plein s'efface et il ne reste que le contour. */
-.h-doodle{position:absolute;z-index:0;width:calc(928 * var(--hu));left:calc(50% - 164 * var(--hu) + max(0px, min(220 * var(--hu), 50% - 553 * var(--hu))));top:calc(50% - 354.1 * var(--hu));transform:rotate(-1deg);will-change:transform}
+.h-doodle{position:absolute;z-index:0;width:calc(928 * var(--hu));left:min(calc(50% - 164 * var(--hu) + max(0px, min(220 * var(--hu), 50% - 553 * var(--hu)))), calc(100% - 928 * var(--hu) - 60px - 12 * var(--u1)));top:calc(50% - 354.1 * var(--hu));transform:rotate(-1deg);will-change:transform}
 .hero{-webkit-user-select:none;user-select:none}
 .h-doodle,.dd,.ld-fig>div{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}   /* le bonhomme fait partie de la page : on ne peut ni le saisir, ni le glisser, ni le sélectionner (le clic est détecté par le script, sur le trait) */
 .ld-base,.ld-fill,.dd-fill,.dd-line{display:block;background:var(--ink);-webkit-mask:url("assets/doodle.png") center / contain no-repeat;mask:url("assets/doodle.png") center / contain no-repeat}
