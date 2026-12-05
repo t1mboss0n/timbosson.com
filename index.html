@@ -234,7 +234,7 @@ main.is-leaving{opacity:0}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 /* Le bonhomme : deux masques de dessin (ils prennent la couleur du texte) : le plein, et son contour fin (assets/doodle-outline.png).
    Au survol, le plein s'efface et il ne reste que le contour. */
-.h-doodle{position:absolute;z-index:0;width:calc(928 * var(--hu));left:calc(50% - 164 * var(--hu));top:calc(50% - 354.1 * var(--hu));transform:rotate(-1deg);will-change:transform}
+.h-doodle{position:absolute;z-index:0;width:calc(928 * var(--hu));left:calc(50% - 164 * var(--hu) + max(0px, min(220 * var(--hu), 50% - 553 * var(--hu))));top:calc(50% - 354.1 * var(--hu));transform:rotate(-1deg);will-change:transform}
 .hero{-webkit-user-select:none;user-select:none}
 .h-doodle,.dd,.ld-fig>div{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}   /* le bonhomme fait partie de la page : on ne peut ni le saisir, ni le glisser, ni le sélectionner (le clic est détecté par le script, sur le trait) */
 .ld-base,.ld-fill,.dd-fill,.dd-line{display:block;background:var(--ink);-webkit-mask:url("assets/doodle.png") center / contain no-repeat;mask:url("assets/doodle.png") center / contain no-repeat}
@@ -384,6 +384,7 @@ main.is-leaving{opacity:0}
 /* ——— À propos ——— */
 .ap-grid{align-items:start}
 .ap-photo{grid-column:1 / span 4;aspect-ratio:16 / 9}
+.ap-photo.has-img{background-position:50% 72%}   /* photo de famille : le recadrage 16:9 garde le visage et les pieds, et rogne surtout le haut (le portail) */
 .bio.ap-text{grid-column:5 / span 6;font-size:var(--fs-l);line-height:1.45;max-width:58ch;margin-top:-.3em}
 sup.n{font-family:var(--mono);font-size:max(9.5px, calc(10 * var(--u)));letter-spacing:.04em;line-height:1;margin-left:.3em;vertical-align:super}
 
@@ -638,9 +639,9 @@ html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
   .bio p,.dm-txt,.proj-desc,.proj-text,.lz-txt p{text-align:left}
 }
 
-/* Dégradé blanc en bas d'écran : il reste du contenu à faire défiler */
-.scroll-fade{position:fixed;left:0;right:0;bottom:0;height:clamp(64px, 13vh, 150px);z-index:55;pointer-events:none;
-  background:linear-gradient(to top, var(--paper) 0%, color-mix(in srgb, var(--paper) 85%, transparent) 35%, color-mix(in srgb, var(--paper) 0%, transparent) 100%);transition:opacity .5s ease}
+/* Dégradé blanc en bas d'écran (discret : fin et léger) : il reste du contenu à faire défiler */
+.scroll-fade{position:fixed;left:0;right:0;bottom:0;height:clamp(28px, 5vh, 56px);z-index:55;pointer-events:none;
+  background:linear-gradient(to top, color-mix(in srgb, var(--paper) 88%, transparent) 0%, color-mix(in srgb, var(--paper) 40%, transparent) 50%, color-mix(in srgb, var(--paper) 0%, transparent) 100%);transition:opacity .5s ease}
 .scroll-fade.off{opacity:0}
 
 /* ——— Panneau « Modifier le contenu » (visible pour les éditeurs uniquement) ——— */
