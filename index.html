@@ -2314,7 +2314,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     function render(t) {
       const boil = Math.floor(t / 80) % 6;                  // le trait « bout » : une nouvelle version toutes les 80 ms
       const q = smooth((t - (T0 + TD * 0.72)) / (TD * 0.28 + 300));   // le jitter s'apaise un peu quand le trait se termine
-      const U = cw / 928, o = { base: Math.max(2.8 * U, 1.5 * dprNow), rough: 0.45 }, amp = U * (1.7 - 1.15 * q);
+      const U = cw / 928, o = { base: Math.max(4.2 * U, 2.2 * dprNow), rough: 0.5 }, amp = U * (1.7 - 1.15 * q);
       cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cw, ch); cx.fillStyle = ink;
       const sPen = easeP((t - T0) / TD) * STOT;
       for (let i = 0; i < OPS.length; i++) {
