@@ -42,6 +42,7 @@
 @font-face{font-family:"TB Stolzl";font-weight:100;font-display:swap;src:local("Stolzl Thin"),local("Stolzl-Thin"),local("StolzlThin"),local("Stolzl Thin Regular")}
 @font-face{font-family:"TB Stolzl";font-weight:300;font-display:swap;src:local("Stolzl Light"),local("Stolzl-Light"),local("StolzlLight"),local("Stolzl Light Regular")}
 @font-face{font-family:"TB Cherry";font-weight:300;font-display:swap;src:local("Cherry Light"),local("Cherry-Light"),local("CherryLight"),local("Cherry Mono Light"),local("CherryMono-Light")}
+@font-face{font-family:"TB Machine";font-weight:400;font-display:swap;src:local("Type Machine"),local("TypeMachine"),local("Type Machine Regular"),local("TypeMachine-Regular"),local("Type-Machine")}
 
 /* Layout: 10 colonnes, marges 60px, gouttières 20px sur un canevas de 1440px (Figma).
    --u vaut 1px à 1440 de large : toute la mise en page garde les proportions de la maquette. */
@@ -62,13 +63,19 @@
   --ph-line:color-mix(in srgb, var(--ink) 22%, var(--ph));
   transition:--paper .8s ease, --ink .8s ease, --acc .8s ease;      /* fondu vers les couleurs du thème */
 
-  /* Hiérarchie : Stolzl Bold en majuscules = titres, Stolzl Book = textes, Cherry Light = annotations et éléments de composition */
+  /* Hiérarchie (Figma « TEXTE HIÉRARCHIE WEBFOLIO », échelle du nombre d'or) :
+     H1 = Stolzl Book en majuscules avec un gros contour extérieur · H2 / textes = Stolzl Light, sans contour · annotations (01 / 10, pages…) = Type Machine, fin contour. */
   --sans:"TB Stolzl","Stolzl","Lexend","Helvetica Neue",Arial,sans-serif;
   --display:var(--sans);
-  --mono:"TB Cherry","Cherry","DM Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
-  --w-b:700;            /* Stolzl Bold : titres */
-  --w-r:400;            /* Stolzl Book : textes */
-  --w-l:300;            /* Cherry Light : annotations */
+  --mono:"TB Machine","Type Machine","TypeMachine","TB Cherry","Cherry","DM Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --w-b:400;            /* H1 : Stolzl Book + contour */
+  --w-r:300;            /* textes : Stolzl Light */
+  --w-l:400;            /* annotations : Type Machine Regular */
+  --k-h:.062;           /* H1 : demi-contour (en em) de chaque côté : un carré aux angles vifs, jamais de pic */
+  --k-hh:.082;          /* H1 au survol : le contour grandit légèrement */
+  --k-t:.02;            /* contour fin */
+  --h-wo:max(1.2px, .04em);   /* titre « contour seul » au survol */
+  --a-stroke:.075em;    /* annotations (Type Machine) : contour plus marqué, pour contraster avec le Light */
 
   /* Pictogrammes : traits fins, utilisés comme masques (ils prennent la couleur du texte) */
   --i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M8 1.5v13M1.5 8h13'/%3E%3C/svg%3E");
@@ -83,16 +90,21 @@
   --uc:calc(var(--u1) * .72);
   --m:calc(60 * var(--u1));
   --g:calc(20 * var(--u1));
-  /* Trois niveaux bien séparés.
-     Titres (Stolzl Bold, majuscules) : --fs-h titres de page · --fs-d noms dans les listes · citations plus grandes.
-     Textes (Stolzl Book)             : --fs-l texte d'accroche · --fs-b texte courant (14 px sur 1440) · --fs-m légendes.
-     Annotations (Cherry Light)       : --fs-s. */
-  --fs-h:max(26px, calc(32 * var(--u1)));
-  --fs-d:max(15px, calc(17 * var(--u1)));
-  --fs-l:max(14px, calc(15 * var(--u1)));
-  --fs-b:max(13.5px, calc(14 * var(--u1)));
-  --fs-m:max(12.5px, calc(13 * var(--u1)));
-  --fs-s:max(10.5px, calc(11 * var(--u1)));
+  /* Échelle du nombre d'or, à 100 % sur un écran de 1440 de large : 192 · 118,66 · 73,34 · 45,33 · 28,01 · 17,31 · 10,70 (chaque pas ÷ 1,618).
+     Elle suit la largeur de la fenêtre (comme toute la mise en page) avec un plancher de lisibilité.
+     t4 titre de page · t3 grands titres · t2 sous-titres et listes · t1 textes · t0 annotations. */
+  --t0:max(9px, calc(9.5 * var(--u1)));
+  --t1:max(12.5px, calc(12.5 * var(--u1)));
+  --t2:max(17px, calc(17 * var(--u1)));
+  --t3:max(24px, calc(27 * var(--u1)));
+  --t4:max(34px, calc(44 * var(--u1)));
+  --fs-h:var(--t4);
+  --fs-d:var(--t2);
+  --fs-l:var(--t1);
+  --fs-b:var(--t1);
+  --fs-m:var(--t1);
+  --fs-s:var(--t0);
+  --dotsz:max(9px, calc(14 * var(--u1)));
   --bar:max(40px, calc(56 * var(--u)));
 
   --ease:cubic-bezier(.16,1,.3,1);
@@ -132,11 +144,16 @@ ul,ol{margin:0;padding:0;list-style:none}
 .c7-10{grid-column:7 / span 4}
 .c7-8{grid-column:7 / span 2}
 .c9-10{grid-column:9 / span 2}
-.mono,.label,.lnk{font-family:var(--mono);font-weight:var(--w-l);font-size:var(--fs-s);letter-spacing:.06em;text-transform:uppercase;line-height:1.4}
-/* Titres : Stolzl Bold, toujours en majuscules */
-.f-big,.p-title,.proj-title,.gal-cap,.topbar a,.idx-row .t,.acc-btn .t,.lz-head .t,.ct-obj label,.vz-q p,.h-link{font-family:var(--display);font-weight:var(--w-b);text-transform:uppercase;letter-spacing:.012em}
+.mono,.label,.lnk{font-family:var(--mono);font-weight:var(--w-l);font-size:var(--fs-s);letter-spacing:.02em;text-transform:uppercase;line-height:1.4;-webkit-text-stroke:var(--a-stroke) currentColor}
+.mono,.label,.lnk,sup.n,.todo,.ph-dim,.muted.mono{text-shadow:none}   /* une annotation placée dans un titre ne reprend pas son contour */
+/* H1 : Stolzl Book, majuscules, interlettrage −2 %, interligne 100 %, gros contour extérieur de la même couleur que la lettre */
+/* Le contour du H1 n'est pas le trait natif du navigateur (ses angles aigus — A, V, M, N — produisent des pics quand le gras augmente) :
+   c'est un anneau carré dessiné en ombres de texte décalées dans toutes les directions (--k = demi-épaisseur en em, animable). Les angles restent francs et plats. */
+@property --k{syntax:"<number>";inherits:false;initial-value:0}
+@property --sa{syntax:"<number>";inherits:false;initial-value:1}
+.f-big,.p-title,.proj-title,.gal-cap,.topbar a,.idx-row .t,.lz-head .t,.dm-b .t,.ct-obj label,.h-link,.btn-cv,.vz-q p,.vz-q::before{font-family:var(--display);font-weight:var(--w-b);text-transform:uppercase;letter-spacing:-.02em;-webkit-text-stroke:0 currentColor;--k:var(--k-h);--kx:calc(var(--k) * 1em);--rc:color-mix(in srgb,currentColor calc(var(--sa) * 100%),transparent);--ring:calc(var(--kx) * -1) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * -1) calc(var(--kx) * -0.75) var(--rc),calc(var(--kx) * -1) calc(var(--kx) * -0.5) var(--rc),calc(var(--kx) * -1) calc(var(--kx) * -0.25) var(--rc),calc(var(--kx) * -1) 0 var(--rc),calc(var(--kx) * -1) calc(var(--kx) * 0.25) var(--rc),calc(var(--kx) * -1) calc(var(--kx) * 0.5) var(--rc),calc(var(--kx) * -1) calc(var(--kx) * 0.75) var(--rc),calc(var(--kx) * -1) var(--kx) var(--rc),calc(var(--kx) * -0.75) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * -0.75) var(--kx) var(--rc),calc(var(--kx) * -0.5) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * -0.5) calc(var(--kx) * -0.5) var(--rc),calc(var(--kx) * -0.5) 0 var(--rc),calc(var(--kx) * -0.5) calc(var(--kx) * 0.5) var(--rc),calc(var(--kx) * -0.5) var(--kx) var(--rc),calc(var(--kx) * -0.25) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * -0.25) var(--kx) var(--rc),0 calc(var(--kx) * -1) var(--rc),0 calc(var(--kx) * -0.5) var(--rc),0 calc(var(--kx) * 0.5) var(--rc),0 var(--kx) var(--rc),calc(var(--kx) * 0.25) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * 0.25) var(--kx) var(--rc),calc(var(--kx) * 0.5) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * 0.5) calc(var(--kx) * -0.5) var(--rc),calc(var(--kx) * 0.5) 0 var(--rc),calc(var(--kx) * 0.5) calc(var(--kx) * 0.5) var(--rc),calc(var(--kx) * 0.5) var(--kx) var(--rc),calc(var(--kx) * 0.75) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * 0.75) var(--kx) var(--rc),var(--kx) calc(var(--kx) * -1) var(--rc),var(--kx) calc(var(--kx) * -0.75) var(--rc),var(--kx) calc(var(--kx) * -0.5) var(--rc),var(--kx) calc(var(--kx) * -0.25) var(--rc),var(--kx) 0 var(--rc),var(--kx) calc(var(--kx) * 0.25) var(--rc),var(--kx) calc(var(--kx) * 0.5) var(--rc),var(--kx) calc(var(--kx) * 0.75) var(--rc),var(--kx) var(--kx) var(--rc);text-shadow:var(--ring)}
 /* Titrages : jamais de retour à la ligne (le script réduit très légèrement la taille d'un titre trop long plutôt que de le couper) */
-.f-big,.p-title,.proj-title,.gal-cap,.topbar a,.idx-row .t,.acc-btn .t,.lz-head .t,.ct-obj label,.h-link{white-space:nowrap}
+.f-big,.p-title,.proj-title,.gal-cap,.topbar a,.idx-row .t,.lz-head .t,.dm-b .t,.ct-obj label,.h-link{white-space:nowrap}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* Pictogrammes minimalistes : plus, moins, croix, flèches */
@@ -152,8 +169,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .todo{font-family:var(--mono);font-weight:var(--w-l);font-size:.62em;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);background:color-mix(in srgb, var(--ink) 8%, var(--paper));padding:.1em .4em}
 
 /* Liens texte, sans encadré */
-.lnk{display:inline-flex;align-items:center;gap:.6em;min-height:28px;transition:color .2s}
-.lnk:hover{color:var(--grey)}
+.lnk{display:inline-flex;align-items:center;gap:.6em;min-height:28px;color:var(--grey);--k:0;--sa:0;--kx:calc(var(--k) * 1em);--rc:color-mix(in srgb,currentColor calc(var(--sa) * 100%),transparent);--ring:calc(var(--kx) * -1) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * -1) 0 var(--rc),calc(var(--kx) * -1) var(--kx) var(--rc),0 calc(var(--kx) * -1) var(--rc),0 var(--kx) var(--rc),var(--kx) calc(var(--kx) * -1) var(--rc),var(--kx) 0 var(--rc),var(--kx) var(--kx) var(--rc);text-shadow:var(--ring);transition:color .35s var(--ease),--k .4s var(--ease),--sa .4s var(--ease)}
+.lnk:hover,.lnk:focus-visible{color:var(--ink);--k:.04;--sa:1}
 .lnk[aria-disabled="true"]{color:var(--grey);pointer-events:none}
 .lnk-arrows{display:flex;gap:18px}
 .lnk-arrows .lnk{font-size:max(14px, calc(16 * var(--u)));min-width:28px;justify-content:center}
@@ -169,7 +186,7 @@ html.show-grid .gridview{opacity:1}
   position:fixed;top:0;left:0;right:0;z-index:60;background:var(--paper);
   height:calc(var(--bar) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  font-size:var(--fs-m);line-height:1;border-bottom:1px solid var(--line);
+  font-size:var(--t1);line-height:1;
   transition:opacity .4s var(--ease),visibility .4s;
 }
 .topbar.is-hidden{opacity:0;visibility:hidden}
@@ -185,7 +202,7 @@ main.is-leaving{opacity:0}
 .page{padding-top:calc(var(--bar) + 90 * var(--u))}
 
 /* Entrées de texte (au chargement d'une page uniquement) */
-.mask{display:inline-block;overflow:hidden;vertical-align:top;padding-block:.14em .04em;margin-block:-.14em -.04em}
+.mask{display:inline-block;overflow:hidden;vertical-align:top;padding:.14em .12em .04em;margin:-.14em -.12em -.04em}   /* marge latérale : le contour des H1 ne doit pas être coupé */
 .mask>.mi{display:inline-block;transform:translateY(112%);transition:transform 1.1s var(--ease)}
 .play .mask>.mi{transform:none}
 .play .d1 .mi{transition-delay:.08s}.play .d2 .mi{transition-delay:.16s}
@@ -199,25 +216,20 @@ main.is-leaving{opacity:0}
    Reprise de la maquette « page d'accueil » (1440 × 900) : une composition centrée sur le milieu de l'écran, textes en 14 px.
    --hu = 1px sur 1440 × 900 ; elle se réduit si la fenêtre est plus étroite ou moins haute. Les repères sont pris depuis le centre (50 %) : la composition reste équilibrée à toute taille.
    Stolzl Light en majuscules pour le nom, l'intitulé et la liste des domaines · Stolzl Bold pour « Portfolio » et « C.V » · dix points de 14 px · le bonhomme (928 px) est cliquable : il change le thème de couleurs, et se réduit à son contour au survol. */
-.hero{position:relative;height:100vh;height:100svh;min-height:440px;overflow:hidden;overflow:clip;--hu:min(var(--u1), calc(100vh / 900));--dw:max(9px, calc(14 * var(--hu)));--hfs:max(12.5px, calc(14 * var(--hu)));--hlh:max(17px, calc(19 * var(--hu)))}
+.hero{position:relative;height:100vh;height:100svh;min-height:440px;overflow:hidden;overflow:clip;--hu:min(var(--u1), calc(100vh / 900));--dw:max(9px, calc(14 * var(--hu)));--hfs:max(12px, calc(12.5 * var(--hu)));--hlh:max(16px, calc(17 * var(--hu)));--hl:max(17px, calc(17 * var(--hu)))}
 @supports (height:100svh){.hero{--hu:min(var(--u1), calc(100svh / 900))}}
 .h-top{display:contents}
-.h-id,.h-dom{position:absolute;z-index:2;margin:0;padding:0;list-style:none;font-family:var(--sans);font-weight:var(--w-l);font-size:var(--hfs);line-height:var(--hlh);letter-spacing:0;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.h-id,.h-dom{position:absolute;z-index:2;margin:0;padding:0;list-style:none;font-family:var(--sans);font-weight:var(--w-r);font-size:var(--hfs);line-height:var(--hlh);letter-spacing:0;text-transform:uppercase;color:var(--ink);white-space:nowrap}
 .h-id{left:var(--m);top:calc(50% - 365.5 * var(--hu) - var(--hlh) / 2)}
 .h-dom{left:calc(50% + 7 * var(--hu));top:calc(50% - 366 * var(--hu) - var(--hlh) / 2)}
 .h-name,.h-role{margin:0;font:inherit;letter-spacing:inherit;text-transform:uppercase}
 .h-cta{position:absolute;inset:0;z-index:2;pointer-events:none}
 .h-cta .h-link{pointer-events:auto}
-.h-link{--lh:1.4;position:absolute;left:calc(var(--m) + 133 * var(--hu));display:block;font-size:var(--hfs);line-height:var(--lh);letter-spacing:0;color:var(--ink);white-space:nowrap}
+.h-link{--lh:1.4;position:absolute;left:calc(var(--m) + 133 * var(--hu));display:block;font-size:var(--hl);line-height:var(--lh);color:var(--ink);white-space:nowrap}
 .h-link.l1{top:calc(50% - .7em)}
 .h-link.l2{top:calc(50% + 183 * var(--hu) - .7em)}
 .h-link:focus-visible{outline-offset:6px}
 /* Les lettres roulent : chaque lettre est en double dans une fenêtre d'une ligne, le survol fait glisser la pile vers le haut, lettre après lettre */
-.roll{display:inline-flex;white-space:pre}
-.rc{position:relative;display:block;overflow:hidden;height:calc(1em * var(--lh))}
-.rc>span{display:block;height:calc(1em * var(--lh));line-height:calc(1em * var(--lh));transition:transform .62s cubic-bezier(.7,0,.2,1) calc(var(--i, 0) * 22ms);backface-visibility:hidden}
-.h-link:focus-visible .rc>span{transform:translateY(-100%)}
-@media (hover:hover){.h-link:hover .rc>span{transform:translateY(-100%)}}
 /* Les dix points de la maquette (le dernier, en bas à gauche, invite à défiler) */
 .hd{position:absolute;z-index:1;width:var(--dw);height:var(--dw);margin:calc(var(--dw) / -2) 0 0 calc(var(--dw) / -2);border-radius:50%;background:var(--ink);transform:scale(0);pointer-events:none}
 .play .hd{transform:none;transition:transform .9s var(--ease) calc(.55s + var(--i, 0) * 70ms)}
@@ -235,23 +247,19 @@ main.is-leaving{opacity:0}
 .dd-line{opacity:0;-webkit-mask-image:url("assets/doodle-full-outline.png");mask-image:url("assets/doodle-full-outline.png")}
 .h-doodle.hot .dd-fill{opacity:0}
 .h-doodle.hot .dd-line{opacity:1}
-/* Apparition : le contour se dessine (canvas .dd-draw), puis le plein monte en fondu (classes posées par le script) */
-.dd-draw{position:absolute;inset:-.261% -.844% -.261% -.211%;pointer-events:none}
-.dd-draw canvas{display:block;width:100%;height:100%}
-.h-doodle.dd-intro .dd-fill{opacity:0}
-.h-doodle.dd-intro.dd-filling .dd-fill{opacity:1;transition:opacity 1.25s cubic-bezier(.45,0,.2,1)}
-.h-doodle.dd-intro.dd-fast .dd-fill{transition-duration:.5s}
+/* Apparition : le bonhomme monte en fondu, doucement (léger ease-in), avec le reste de l'accueil */
+.dd{opacity:0;transform:translateY(calc(14 * var(--hu)));transition:opacity 1.5s cubic-bezier(.4,0,.25,1) .5s,transform 1.8s cubic-bezier(.25,.1,.2,1) .5s}
+.play .dd{opacity:1;transform:none}
 .h-doodle .float{position:relative;animation:float 5.5s ease-in-out infinite alternate;transform-origin:60% 70%}
 @keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(calc(8 * var(--hu))) rotate(.4deg)}}
 
 /* ——— Sections ——— */
 .sec{position:relative;margin-top:calc(150 * var(--u))}
 .sec.first{margin-top:0}
-.sec-head{border-top:1px solid var(--line);padding-top:calc(14 * var(--u));margin-bottom:calc(52 * var(--u));align-items:center;row-gap:10px}
+.sec-head{padding-top:0;margin-bottom:calc(52 * var(--u));align-items:center;row-gap:10px}
 .sec-head .right{grid-column:7 / span 4;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.sec-head.no-rule{border-top:0;padding-top:0;margin-bottom:calc(14 * var(--u))}
+.sec-head.no-rule{margin-bottom:calc(14 * var(--u))}
 .sec-head .label{display:flex;align-items:center;gap:.8em}
-.sec-head .label::before{content:"";flex:none;width:.95em;height:.95em;background:currentColor;opacity:.55;-webkit-mask:var(--i-plus) center / contain no-repeat;mask:var(--i-plus) center / contain no-repeat}
 
 /* Résumé */
 .portrait{position:relative;overflow:hidden;aspect-ratio:784 / 752;background:var(--ph);margin:0}
@@ -260,7 +268,7 @@ main.is-leaving{opacity:0}
 .js .portrait[data-reveal].is-in{clip-path:inset(0 0 0 0)}
 .bio{font-size:var(--fs-l);line-height:1.45;margin-top:-.29em}
 .bio p{text-wrap:pretty}
-.bio p+p{margin-top:1.1em}
+.bio p+p{margin-top:1.2em}
 [data-words] .w{color:var(--grey-soft)}
 .bio-cta{margin-top:calc(40 * var(--u))}
 
@@ -277,6 +285,7 @@ main.is-leaving{opacity:0}
 .gal-cap.wrap-ok{white-space:normal}
 .gal-cap .mi{transition:transform .6s var(--ease)}
 .counter{font-variant-numeric:tabular-nums}
+html.has-cursor:not(.editing) .carousel,html.has-cursor:not(.editing) .carousel *,html.has-cursor:not(.editing) .idx-row,html.has-cursor:not(.editing) .idx-row *{cursor:none}   /* le point du curseur devient la bulle : le curseur du système ne doit pas rester dessous */
 
 /* Placeholder (boîte barrée du croquis) */
 .ph{position:relative;background-color:var(--ph);
@@ -294,29 +303,29 @@ main.is-leaving{opacity:0}
 .footer-wrap{position:relative;height:calc(340 * var(--uc));clip-path:inset(0 0 0 0);margin-top:calc(200 * var(--u))}
 .footer{position:fixed;left:0;right:0;bottom:0;height:calc(340 * var(--uc));background:var(--ph);color:var(--ink);
   display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(40 * var(--uc));padding-bottom:calc(28 * var(--uc) + env(safe-area-inset-bottom,0px))}
-.f-big{font-size:calc(44 * var(--u));line-height:1;display:inline-flex;align-items:center;gap:.3em;transition:color .2s}
+.f-big{font-size:var(--t2);line-height:1;display:inline-flex;align-items:center;gap:.3em;transition:color .2s}
 .f-big .ic{width:.62em;height:.62em;vertical-align:baseline}
-.f-big:hover{color:var(--grey)}
 .f-col h3{margin-bottom:12px}
-.f-col li a{font-weight:var(--w-r);font-size:var(--fs-b);line-height:1.5;transition:color .2s}
-.f-col li a:hover{color:var(--grey)}
+.f-col li a{font-weight:var(--w-r);font-size:var(--fs-b);line-height:1.4;transition:color .2s}
+.f-col li a:hover{color:var(--ink);font-weight:var(--w-b)}
 .f-bottom{align-items:baseline}
 .f-c{grid-column:1 / span 3;white-space:nowrap}
 .f-legal{margin-left:1.6em;color:var(--grey);transition:color .2s}
 .f-legal:hover{color:var(--ink)}
 .f-t{grid-column:4 / span 6;white-space:nowrap}
 /* Footer entièrement en Stolzl Book : intitulés de colonnes, mention © et phrase (la Cherry Light reste réservée aux annotations du reste du site) */
-.f-lab,.f-c,.f-t{font-family:var(--sans);font-weight:var(--w-r);font-size:var(--fs-m);letter-spacing:0;text-transform:none;line-height:1.4}
+.f-lab,.f-c,.f-t{font-family:var(--mono);font-weight:var(--w-l);font-size:var(--fs-s);letter-spacing:.02em;text-transform:uppercase;line-height:1.5;-webkit-text-stroke:var(--a-stroke) currentColor}
 .f-lab{color:var(--grey)}
-.f-up{grid-column:10;justify-self:end;white-space:nowrap;min-height:0;font-family:var(--sans);font-weight:var(--w-r);font-size:var(--fs-b);letter-spacing:0;text-transform:none;line-height:1.3}
+.f-up{grid-column:10;justify-self:end;white-space:nowrap;min-height:0;font-family:var(--mono);font-weight:var(--w-l);font-size:var(--fs-s);letter-spacing:.02em;text-transform:uppercase;line-height:1.3;-webkit-text-stroke:var(--a-stroke) currentColor}
 
 /* ——— Portfolio (index) ——— */
 .p-head{align-items:end;margin-bottom:calc(64 * var(--u))}
-.p-title{font-size:var(--fs-h);line-height:1}
+.p-title{font-size:var(--fs-h);line-height:1;justify-self:start}
 .p-intro{color:var(--grey);font-size:var(--fs-b);line-height:1.45;max-width:40ch}
 .idx-head,.idx-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));column-gap:var(--g);align-items:center}
-.idx-head{padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--note)}
-.idx-row{position:relative;border-bottom:1px solid var(--line);padding-block:calc(18 * var(--u));isolation:isolate}
+.idx-head{padding-bottom:10px;color:var(--note)}
+.idx-head.mono{-webkit-text-stroke:0}
+.idx-row{position:relative;padding-block:calc(14 * var(--u));isolation:isolate}
 .idx-row::before{content:"";position:absolute;inset:0 calc(-1 * max(var(--m),16px));background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--ease);z-index:-1}
 .idx-row:hover,.idx-row:focus-visible{color:var(--paper)}
 .idx-row:hover::before,.idx-row:focus-visible::before{transform:scaleY(1)}
@@ -339,10 +348,9 @@ main.is-leaving{opacity:0}
 .pj{position:relative;padding-top:calc(40 * var(--u));padding-bottom:calc(130 * var(--u))}
 .pj:first-child{padding-top:0}
 .pj:last-child{padding-bottom:0}
-.pj+.pj{border-top:1px solid var(--line)}
 .proj{align-items:start}
 .proj-aside{grid-column:1 / span 4;padding-right:var(--g)}
-.proj-main{grid-column:5 / span 6;border-left:1px solid var(--line);padding-left:var(--g)}
+.proj-main{grid-column:5 / span 6;padding-left:var(--g)}
 .proj-flow{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g)}
 @media (min-width:761px){
   #view-projet.is-stage{padding-top:calc(var(--bar) + env(safe-area-inset-top,0px))}
@@ -359,20 +367,20 @@ main.is-leaving{opacity:0}
 /* Titre du projet : une seule ligne, même taille pour tous les projets (--pj-fs, calculée par le script d'après le titre le plus long) */
 .proj-title{font-size:var(--pj-fs, calc(42 * var(--u)));line-height:1.04;margin:14px 0 calc(22 * var(--u))}
 #view-projet.wrap-ok .proj-title{white-space:normal}
-.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;border-top:1px solid var(--line);padding-top:12px;margin-bottom:calc(20 * var(--u))}
-.meta dt{color:var(--grey)}.meta dd{margin:0}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;padding-top:0;margin-bottom:calc(20 * var(--u))}
+.meta dt{color:var(--grey);-webkit-text-stroke:0}.meta dd{margin:0}
 .proj-desc{font-size:var(--fs-l);line-height:1.45;margin-bottom:calc(24 * var(--u))}
 /* Liste des projets : Stolzl Book (nom — domaine), le projet en cours en noir */
-.dots{border-top:1px solid var(--line);padding-top:9px;margin-bottom:calc(16 * var(--u))}
+.dots{padding-top:0;margin-bottom:calc(16 * var(--u))}
 .proj-aside.compact .dots{display:none}
 .dots a{display:flex;align-items:center;gap:.85em;padding:1px 0;font-family:var(--sans);font-weight:var(--w-r);font-size:var(--fs-m);letter-spacing:0;text-transform:none;line-height:1.3;white-space:nowrap;color:var(--grey);transition:color .3s}
 .dots .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dots .ds::before{content:"\00a0— "}
-.dots a:hover{color:var(--ink)}
-.dots a::before{content:"";width:9px;height:9px;flex:none;background:currentColor;-webkit-mask:var(--i-plus) center / contain no-repeat;mask:var(--i-plus) center / contain no-repeat;transition:transform .5s var(--ease)}
-.dots a:hover::before{transform:rotate(90deg)}
-.dots a[aria-current="page"]{color:var(--ink)}
-.dots a[aria-current="page"]::before{-webkit-mask-image:var(--i-minus);mask-image:var(--i-minus)}
+.dots a:hover{color:var(--ink);font-weight:var(--w-b)}
+.dots a::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor;transition:background-color .3s,transform .5s var(--ease)}
+.dots a:hover::before{background:currentColor;transform:scale(1.18)}
+.dots a[aria-current="page"]{color:var(--ink);font-weight:var(--w-b)}
+.dots a[aria-current="page"]::before{background:currentColor}
 .proj-nav{display:flex;gap:24px;flex-wrap:wrap}
 .proj-main .ph{width:100%}
 .proj-main .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--g)}
@@ -382,41 +390,27 @@ main.is-leaving{opacity:0}
 .ap-photo{grid-column:1 / span 4;aspect-ratio:16 / 9}
 .ap-photo.has-img{background-position:50% 72%}   /* photo de famille : le recadrage 16:9 garde le visage et les pieds, et rogne surtout le haut (le portail) */
 .bio.ap-text{grid-column:5 / span 6;font-size:var(--fs-l);line-height:1.45;max-width:58ch;margin-top:-.3em}
-sup.n{font-family:var(--mono);font-size:max(9.5px, calc(10 * var(--u)));letter-spacing:.04em;line-height:1;margin-left:.3em;vertical-align:super}
+sup.n{font-family:var(--mono);font-size:max(9.5px, calc(10 * var(--u)));letter-spacing:.02em;line-height:1;margin-left:.3em;vertical-align:super;-webkit-text-stroke:var(--a-stroke) currentColor}
 
-/* Parcours / C.V : menu déroulant */
-.acc{border-top:1px solid var(--line)}
-.acc-item{border-bottom:1px solid var(--line)}
-.acc-btn,.acc-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));column-gap:var(--g);align-items:baseline;width:100%;text-align:left}
-.acc-btn{padding-block:calc(22 * var(--u))}
-.acc-btn .d,.acc-row .d{grid-column:1 / span 2}
-.acc-btn .t{grid-column:3 / span 4;font-size:var(--fs-d);line-height:1.1;transition:color .2s}
-.acc-btn:hover .t{color:var(--grey)}
-.acc-btn .x{grid-column:7 / span 3;color:var(--grey)}
-.acc-btn .pm{grid-column:10;justify-self:end;font-size:max(14px, calc(16 * var(--u)))}
-.acc-btn[aria-expanded="true"] .pm{transform:rotate(45deg)}
-.acc-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
-.acc-panel>div{overflow:hidden}
-.acc-item.open .acc-panel{grid-template-rows:1fr}
-.acc-row{padding-bottom:calc(18 * var(--u))}
-.acc-row:first-child{padding-top:calc(4 * var(--u))}
+/* Parcours / C.V : même principe que les Loisirs — des cartes dont le titre reste accroché au défilement, avec le point comme repère (gabarit .lz-*) ; les lignes se révèlent une à une */
+.acc-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));column-gap:var(--g);align-items:baseline;width:100%;text-align:left;padding-bottom:calc(18 * var(--u))}
+.acc-row .d{grid-column:1 / span 2}
 .acc-row .t{grid-column:3 / span 4;font-size:var(--fs-b);line-height:1.4}
 .acc-row .x{grid-column:7 / span 4;color:var(--grey);font-size:var(--fs-b);line-height:1.4}
+.cv-rows{grid-column:1 / -1}
 .cv-actions{margin-top:calc(28 * var(--u))}
 /* Bouton « C.V — PDF » : contour noir, il se remplit au survol. Le lien se saisit dans « Modifier le contenu ». */
-.btn-cv{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:calc(16 * var(--u));min-height:38px;padding:calc(14 * var(--u)) calc(24 * var(--u));border:1px solid var(--ink);
-  font-family:var(--mono);font-weight:var(--w-l);font-size:max(11.5px, calc(12 * var(--u1)));letter-spacing:.08em;text-transform:uppercase;line-height:1;transition:color .45s var(--ease),border-color .3s}
+.btn-cv{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:calc(16 * var(--u));min-height:40px;padding:calc(16 * var(--u)) calc(30 * var(--u));border:1.5px solid var(--ink);color:var(--ink);
+  font-size:var(--t2);line-height:1;white-space:nowrap;transition:color .45s var(--ease),border-color .3s,--k .5s var(--ease)}
 .btn-cv::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--ease);z-index:-1}
-.btn-cv:hover,.btn-cv:focus-visible{color:var(--paper)}
+.btn-cv:hover,.btn-cv:focus-visible{color:var(--paper);--k:.07}   /* en négatif, le texte clair paraît déjà plus gras : le contour ne grandit que très peu */
 .btn-cv:hover::before,.btn-cv:focus-visible::before{transform:scaleY(1)}
-.btn-cv .ic{width:1.25em;height:1.25em;vertical-align:baseline;transition:transform .45s var(--ease)}
+.btn-cv .ic{width:1.05em;height:1.05em;vertical-align:baseline;transition:transform .45s var(--ease)}
 .btn-cv:hover .ic.d,.btn-cv:focus-visible .ic.d{transform:rotate(90deg) translateX(4px)}
-.btn-cv .bc-todo{display:none;font-size:.8em}
-.btn-cv.is-off{border-color:var(--grey-soft);color:var(--grey);pointer-events:none}
-.btn-cv.is-off::before{display:none}
+.btn-cv:hover .ic:not(.d),.btn-cv:focus-visible .ic:not(.d){transform:translateX(5px)}
+.btn-cv .bc-todo{display:none;font-size:var(--t0);color:inherit;opacity:.6;background:none;padding:0}
+.btn-cv.is-off{cursor:default}   /* lien pas encore renseigné : le bouton reste visible et réagit, le clic est ignoré */
 .btn-cv.is-off .bc-todo{display:inline-block}
-.btn-cv.is-off .ic{opacity:.4}
-html.editing .btn-cv.is-off{pointer-events:auto;cursor:pointer}
 
 /* Vision : la citation, en majuscules Stolzl Bold, dans une boîte pleine largeur (10 colonnes), justifiée comme les textes du site (même moteur de lignes, sans césure).
    Guillemets anglais : un grand “ gris ouvre la citation, le ” ferme la phrase (ajouté par le script). Pas de signature : elle sera ajoutée à la main.
@@ -424,25 +418,21 @@ html.editing .btn-cv.is-off{pointer-events:auto;cursor:pointer}
    Tout est piloté par la feuille de style (--i = rang du mot) : aucune minuterie, un seul mouvement continu. Les mots sont déjà en place, la mise en page ne bouge pas. */
 .vz{position:relative;margin-top:calc(110 * var(--u))}
 .vz-head{margin-bottom:0}
-.vz-q{position:relative;display:flex;flex-direction:column;margin:0;padding-block:calc(56 * var(--u)) calc(6 * var(--u) + var(--sig-pad, 0px))}
-.vz-q::before{content:"\201C";display:block;height:.4em;margin:0 0 calc(28 * var(--u)) -.04em;font-family:var(--display);font-weight:var(--w-b);font-size:calc(180 * var(--u));line-height:1;letter-spacing:0;color:var(--grey-soft)}
-.vz-q p{display:block;width:100%;max-width:none;margin:0;text-align:justify;font-size:max(22px, calc(54 * var(--u)));line-height:1.14;letter-spacing:0;text-wrap:pretty;-webkit-hyphens:none;hyphens:none}
-.vz + .dm{margin-top:calc(110 * var(--u))}
-.vw{display:inline-block;white-space:nowrap;word-spacing:0}
-.vw.brk{white-space:normal;max-width:100%}
-.js .vz-q .vw{opacity:0;transform:translateY(.2em);transition:opacity .45s ease-out,transform .6s var(--ease)}
-.js .vz.is-in .vz-q .vw{opacity:1;transform:none;transition-delay:calc(.2s + var(--i, 0) * 50ms)}
+.vz-q{position:relative;display:flex;flex-direction:column;margin:0;padding-block:calc(56 * var(--u)) var(--sig-pad, calc(24 * var(--u)))}
+.vz-q::before{content:"\201C";display:block;height:.4em;margin:0 0 calc(28 * var(--u)) -.04em;font-size:calc(180 * var(--u));line-height:1;letter-spacing:0;color:var(--ink);--k:.03}
+.vz-q p{display:block;width:100%;max-width:none;margin:0;text-align:left;font-size:min(calc(var(--t3) * 3), calc((100vw - 2 * max(var(--m), 16px)) / 10.5));line-height:1.06;letter-spacing:-.01em;--k:.05;text-wrap:pretty;-webkit-hyphens:none;hyphens:none}
+.vz + .dm{margin-top:clamp(150px, calc(175 * var(--u1)), 200px)}   /* respiration entre la Vision et les domaines */
 .js .vz-q::before{opacity:0;transition:opacity .5s ease-out}
 .js .vz.is-in .vz-q::before{opacity:1}
-/* Signature manuscrite : à droite de la fin de la phrase (position calculée par placeSig), elle se dévoile de gauche à droite une fois le dernier mot écrit */
-.vz-sig{position:absolute;top:0;right:calc(max(var(--m), 16px, env(safe-area-inset-right, 0px)) + 238 * var(--u));width:calc(250 * var(--u));margin:0;color:var(--ink);pointer-events:none}
+/* Signature manuscrite (×2,2) : placée par le script sous la fin de la citation, centrée aux 4/5 de la largeur ; elle se dévoile de gauche à droite une fois le dernier mot écrit */
+.vz-sig{position:absolute;left:0;top:0;width:calc(250 * var(--u) * .9);margin:0;color:var(--ink);pointer-events:none}
 .vz-sig svg{display:block;width:100%;height:auto;fill:currentColor;overflow:visible}
-.js .vz-sig{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.65, 0, .35, 1) calc(.45s + var(--n, 20) * 50ms)}
-.js .vz.is-in .vz-sig{clip-path:inset(0 0 0 0)}
+.js .vz-sig{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.65, 0, .35, 1) .1s}
+.js .vz.is-done .vz-sig{clip-path:inset(0 0 0 0)}
 
 /* ——— Mentions légales ——— */
 .lg{padding-bottom:calc(20 * var(--u))}
-.lg-sec{border-top:1px solid var(--line);padding-top:calc(14 * var(--u));padding-bottom:calc(64 * var(--u));row-gap:14px;align-items:start}
+.lg-sec{padding-top:0;padding-bottom:calc(64 * var(--u));row-gap:14px;align-items:start}
 .lg-sec .label{margin:0}
 .lg-txt{display:grid;gap:1.1em;font-size:var(--fs-b);line-height:1.5}
 .lg-txt p{margin:0;text-wrap:pretty}
@@ -450,34 +440,62 @@ html.editing .btn-cv.is-off{pointer-events:auto;cursor:pointer}
 .lg-txt a:hover{color:var(--grey)}
 .lg-date{margin-top:calc(-24 * var(--u));padding-bottom:calc(24 * var(--u))}
 
-/* Domaines d'expertise : la même section sur l'accueil et sur À propos, en menu déroulant comme le C.V (mêmes classes .acc). */
+/* Domaines d'expertise (accueil et À propos) : la liste se déroule au défilement.
+   Ordinateur : la liste reste épinglée et chaque pas de défilement allume le point suivant ; la description apparaît à droite de son nom (le survol d'un nom l'affiche aussi, le clic y mène).
+   Téléphone, mouvement réduit, mode édition : tout est affiché à la suite. */
 .dm{position:relative;margin-top:calc(150 * var(--u))}
-.dm-row{padding-bottom:calc(34 * var(--u))}
-.dm-txt{grid-column:3 / span 6;font-size:var(--fs-l);line-height:1.45}
+.dm-list{--pitch:calc(var(--t3) * 1.5);position:relative}
+.dm-i{position:relative}
+.dm-b{display:flex;align-items:center;gap:calc(var(--g) * .9);width:100%;min-height:var(--pitch);text-align:left;color:var(--ink);transition:color .5s var(--ease),transform .7s var(--ease)}
+.dm-b .d{flex:none;width:2.6em}
+.dm-b .t{min-width:0;font-size:var(--t3);line-height:1}
+.dm-run{display:none}
+.dm-dot{flex:none;width:var(--dotsz);height:var(--dotsz);border-radius:50%;background:currentColor;transition:transform .6s var(--ease),background-color .4s,box-shadow .4s}
+.dm-d{padding:0 0 calc(34 * var(--u)) calc(var(--dotsz) + var(--g) * .9 + 2.6em + var(--g) * .9)}
+.dm-txt{font-size:var(--fs-l);line-height:1.45;max-width:46ch}
+@media (min-width:761px){
+  .dm.is-pinned .dm-run{display:block;height:calc((var(--n) - 1) * 22vh);height:calc((var(--n) - 1) * 22svh)}
+  .dm.is-pinned .dm-i{position:static}
+  .dm.is-pinned .dm-pin{position:sticky;top:calc(var(--bar) + 12vh + env(safe-area-inset-top, 0px));top:calc(var(--bar) + 12svh + env(safe-area-inset-top, 0px));display:flex;flex-direction:column;gap:calc(14 * var(--u))}
+  .dm.is-pinned .dm-b{width:60%;color:var(--grey-soft)}
+  .dm.is-pinned .dm-i.on .dm-b,.dm.is-pinned .dm-b:focus-visible{color:var(--ink)}
+  .dm.is-pinned .dm-b .t{--k:var(--k-t)}   /* changement de graisse : le nom actif (ou survolé) s'épaissit */
+  .dm.is-pinned .dm-i.on .dm-b .t{--k:var(--k-h)}
+  .dm.is-pinned .dm-dot{transform:scale(.45)}
+  .dm.is-pinned .dm-i:not(.on):not(.past) .dm-dot{background:transparent;box-shadow:inset 0 0 0 2px currentColor}
+  .dm.is-pinned .dm-i.past .dm-dot{transform:scale(.62)}
+  .dm.is-pinned .dm-i.on .dm-dot{transform:scale(1)}
+  .dm.is-pinned .dm-d{position:absolute;left:calc(60% + .6 * var(--g));top:0;width:calc(40% - .6 * var(--g));padding:.25em 0 0;display:block;opacity:0;visibility:hidden;transform:translateY(16px);pointer-events:none;
+    transition:opacity .5s var(--ease),transform .9s var(--ease),visibility 0s .5s}
+  .dm.is-pinned .dm-i.on .dm-d{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:.12s,.12s,0s}
+}
+@media (hover:hover){
+  .dm.is-pinned .dm-b:hover{color:var(--ink);transform:translateX(calc(10 * var(--u)))}
+  .dm.is-pinned .dm-b:hover .dm-dot{transform:scale(1.2)}
+}
 /* Loisirs : cartes empilées au défilement ; les titres déjà lus restent visibles comme des onglets */
-.lz-stack{--lzh:calc(64 * var(--u));position:relative}
-.lz-stack::after{content:"";display:block;height:1px;margin-inline:max(var(--m),16px);background:var(--line)}
+.lz-stack{--lzh:calc(var(--t2) * 1.7);position:relative}
 .lz-card{position:sticky;top:calc(var(--bar) + var(--i) * var(--lzh));background:var(--paper)}
 .lz-head{position:relative;width:100%;height:var(--lzh);align-items:center;text-align:left;background:var(--paper)}
-.lz-head::before{content:"";position:absolute;top:0;left:max(var(--m),16px);right:max(var(--m),16px);height:1px;background:var(--line)}
 .lz-head .d{grid-column:1 / span 2}
+.lz-head.nonum .t{grid-column:1 / span 6}
 .lz-head .t{grid-column:3 / span 4;font-size:var(--fs-d);line-height:1.1;transition:color .4s}
 .lz-head .x{grid-column:7 / span 3;color:var(--grey)}
-.lz-head .pm{grid-column:10;justify-self:end;width:max(14px, calc(16 * var(--u)));height:max(14px, calc(16 * var(--u)));background:currentColor;
-  -webkit-mask:var(--i-ar) center / contain no-repeat;mask:var(--i-ar) center / contain no-repeat;transform:rotate(90deg);transition:transform .5s var(--ease),opacity .3s}
-.lz-card.is-current .lz-head .pm{opacity:0}
-.lz-card.is-past .lz-head .pm{transform:rotate(-90deg)}
+.lz-head .pm{display:none;grid-column:10;justify-self:end;width:var(--dotsz);height:var(--dotsz);border-radius:50%;background:currentColor;transform:scale(.7);transition:transform .6s var(--ease),opacity .3s}
+.lz-card.is-current .lz-head .pm{transform:scale(1)}
+.lz-card.is-past .lz-head .pm{transform:scale(.4)}
+@media (hover:hover){.lz-head:hover .pm{transform:scale(1.3)}.lz-head:hover .t{color:var(--ink)}}
 .lz-card.is-past .lz-head .t{color:var(--grey-soft)}
 .lz-card.is-past .lz-head:hover .t{color:var(--grey)}
 .lz-body{padding-top:calc(6 * var(--u));padding-bottom:calc(64 * var(--u));align-items:start}
 .lz-body .lz-txt{grid-column:3 / span 5}
 .lz-img{grid-column:8 / span 3;aspect-ratio:4 / 3}
 .lz-txt{font-size:var(--fs-b);line-height:1.5;color:var(--ink);max-width:62ch}
-.lz-txt p+p{margin-top:.8em}
+.lz-txt p+p{margin-top:1.2em}
 
-/* Texte courant justifié, sans aucune césure. Les mots de 1 à 3 lettres et la ponctuation double sont liés au mot voisin par
+/* Texte courant en drapeau (aligné à gauche, jamais justifié : même interlettrage et même espacement de mots partout), sans aucune césure. Les blocs de texte restent séparés par une respiration. Les mots de 1 à 3 lettres et la ponctuation double sont liés au mot voisin par
    des espaces insécables (fonction typo() du script) : aucun signe ni petit mot ne reste seul en bout de ligne. */
-.bio p,.dm-txt,.proj-desc,.proj-text,.lz-txt p{text-align:justify;text-justify:inter-word;text-wrap:pretty;-webkit-hyphens:none;hyphens:none;overflow-wrap:break-word;word-break:normal}
+.bio p,.dm-txt,.proj-desc,.proj-text,.lz-txt p{text-align:left;text-wrap:pretty;-webkit-hyphens:none;hyphens:none;overflow-wrap:break-word;word-break:normal}
 h1,h2,.gal-cap,.p-title,.proj-title{text-wrap:balance}
 /* Lignes calculées par le script (typeset) : chaque ligne est étirée jusqu'au bord, la dernière reste à gauche */
 [data-just]{display:block}
@@ -491,6 +509,8 @@ h1,h2,.gal-cap,.p-title,.proj-title{text-wrap:balance}
 .ct-aside .blk+.blk{margin-top:calc(32 * var(--u))}
 .ct-aside .label{display:block;margin-bottom:8px}
 .ct-aside p,.ct-aside li{font-size:var(--fs-b);line-height:1.5}
+.ct-aside a{font-weight:var(--w-r);transition:color .2s}
+@media (hover:hover){.ct-aside a:hover{font-weight:var(--w-b)}}
 .ct-form{display:grid;gap:calc(34 * var(--u))}
 .ct-form fieldset{border:0;margin:0;padding:0;min-width:0}
 .ct-form legend{padding:0;margin-bottom:12px}
@@ -533,25 +553,35 @@ h1,h2,.gal-cap,.p-title,.proj-title{text-wrap:balance}
 .ld-dot{width:var(--dw, 9px);height:var(--dw, 9px);border-radius:50%;background:var(--ink);opacity:0;animation:ldDot .6s ease 1.1s forwards}
 @keyframes ldDot{to{opacity:.9}}
 
-/* ——— Curseur : un point, presque sans retard ——— */
+/* ——— Curseur : un point ; sur les projets il grossit en une bulle qui ne porte qu'un pictogramme épais (plus de mots) ——— */
 .cursor,.cursor-label{position:fixed;left:0;top:0;pointer-events:none;z-index:300;display:none}
 html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
 .cursor{mix-blend-mode:difference}
 .cursor i{display:block;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .45s var(--ease)}
 .cursor:not(.is-media):not(.is-hidden) i{transform:none}
-.cursor-label span{display:inline-flex;align-items:center;justify-content:center;gap:.5em;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:var(--ink);color:var(--paper);
-  font-family:var(--mono);font-weight:var(--w-l);font-size:11px;letter-spacing:.06em;text-transform:uppercase;transform:scale(0);transition:transform .45s var(--ease);box-shadow:0 0 0 1px var(--paper)}
-.cursor-label.on span{transform:scale(1)}
+.cursor-label span{display:grid;place-items:center;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--ink);color:var(--paper);box-shadow:0 0 0 1.5px var(--paper);
+  transform:scale(.14);opacity:0;transition:transform .55s var(--ease),opacity .25s}
+.cursor-label svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.8;stroke-linecap:square;stroke-linejoin:miter;overflow:visible;opacity:0;transform:scale(.55);transition:opacity .2s,transform .5s var(--ease)}
+.cursor-label.on span{transform:scale(1);opacity:1}
+.cursor-label.on svg{opacity:1;transform:none;transition-delay:.1s}
 
+/* ——— Survols : la graisse change (le contour s'épaissit), le gris devient noir ; certains grands titres passent du noir au contour seul ——— */
+.f-big,.p-title,.proj-title,.gal-cap,.topbar a,.idx-row .t,.lz-head .t,.dm-b .t,.ct-obj label,.h-link,.f-col li a,.dots a{transition:color .4s var(--ease),-webkit-text-stroke-width .5s var(--ease),-webkit-text-fill-color .5s var(--ease),--k .5s var(--ease),--sa .5s var(--ease)}
+.lz-card.is-past .lz-head .t{--k:var(--k-t)}
+@media (hover:hover){
+  .f-big:hover,.p-title:hover,.proj-title:hover,.gal-cap:hover,.h-link:hover,.topbar a:hover,.ct-obj label:hover,.idx-row:hover .t,.lz-card .lz-head:hover .t,.dm-b:hover .t,
+  .dm.is-pinned .dm-i .dm-b:hover .t{--k:var(--k-hh)}
+  .topbar a:hover{color:var(--ink)}
+}
 /* ——— Téléphone ——— */
 @media (max-width:760px){
-  :root{--m:16px;--g:12px;--u:var(--u1);--uc:var(--u1);--fs-h:30px;--fs-d:17px;--fs-l:15px;--fs-b:14px;--fs-m:13px;--fs-s:10.5px;--bar:50px}
-  .grid,.idx-head,.idx-row,.acc-btn,.acc-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  :root{--m:16px;--g:12px;--u:var(--u1);--uc:var(--u1);--t0:10px;--t1:14.5px;--t2:20px;--t3:27px;--t4:32px;--dotsz:10px;--bar:50px}
+  .grid,.idx-head,.idx-row,.acc-row{grid-template-columns:repeat(4,minmax(0,1fr))}
   .c1-5,.c1-6,.c1-4,.c5-10,.c7-10,.sec-head .right,.ap-photo,.bio.ap-text{grid-column:1 / -1}
   .c7-8{grid-column:1 / span 2}.c9-10{grid-column:3 / span 2}
 
   /* Accueil : trois zones qui se suivent (nom et domaines · bonhomme · liens). Le bonhomme prend la place qui reste et ne touche jamais aux textes. */
-  .hero{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:560px;--hu:calc(100vw / 390);--hfs:14px;--hlh:19px;--dw:13px;
+  .hero{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:560px;--hu:calc(100vw / 390);--hfs:13px;--hlh:18px;--hl:18px;--dw:13px;
     padding:calc(env(safe-area-inset-top, 0px) + 22px) 16px calc(env(safe-area-inset-bottom, 0px) + 112px)}
   .h-top{display:flex;order:1;flex:none;justify-content:space-between;align-items:flex-start;gap:16px}
   .h-id,.h-dom{position:static;white-space:normal}
@@ -568,7 +598,7 @@ html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
 
   /* Plus d'air entre les sections, et entre les textes et les images */
   .sec{margin-top:104px}
-  .sec-head{margin-bottom:32px;padding-top:14px}
+  .sec-head{margin-bottom:32px}
   .bio{margin-top:30px}
   .bio p+p{margin-top:1.3em}
   .bio-cta{margin-top:30px}
@@ -578,7 +608,10 @@ html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
 
   .footer-wrap{height:auto;margin-top:120px}
   .footer{height:auto;gap:32px;padding-top:32px}
-  .f-big{font-size:24px}
+  .f-big{font-size:18px}
+  .gal-cap{font-size:var(--fs-d);white-space:normal;line-height:1.05}
+  .idx-row .t{font-size:17px}
+  .dm-b .t{font-size:var(--t2)}
   .f-col{margin-top:24px}
   .f-c,.f-t{grid-column:1 / -1}
   .f-t{white-space:normal;margin-top:6px}
@@ -597,17 +630,14 @@ html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
   .proj-main .pair{gap:12px}
   .proj-text{padding-block:16px}
   .proj-title{margin:14px 0 22px}
-  .meta{gap:8px 18px;padding-top:14px;margin-bottom:28px}
+  .meta{gap:8px 18px;margin-bottom:28px}
   .proj-desc{font-size:14px;margin-bottom:30px}
   .pj{padding-top:44px;padding-bottom:96px}
   .dots{display:none}   /* sur téléphone, les projets se suivent : la liste répétée à chaque projet serait trop longue */
-  .acc-btn{padding-block:18px}
   .btn-cv{min-height:44px}
-  .acc-btn .d{grid-column:1}.acc-btn .t{grid-column:2 / span 2}.acc-btn .x{display:none}.acc-btn .pm{grid-column:4}
   .acc-row{padding-bottom:20px}
   .acc-row .d,.acc-row .t,.acc-row .x{grid-column:1 / -1}
   .acc-row .t,.acc-row .x{margin-top:6px}
-  .dm-row{padding-bottom:24px}
   .cv-actions{margin-top:36px}
   .bio.ap-text,.ct-form{margin-top:28px}
   .ct-form{gap:30px}
@@ -617,20 +647,21 @@ html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
   .lg-sec{padding-bottom:40px}
   .lz-body .lz-txt{grid-column:1 / -1}
   .lz-stack{--lzh:52px}
-  .lz-head .d{grid-column:1}.lz-head .t{grid-column:2 / span 2}.lz-head .x{display:none}.lz-head .pm{grid-column:4}
+  .lz-head .d{grid-column:1}.lz-head .t{grid-column:2 / span 2}.lz-head.nonum .t{grid-column:1 / span 3}.lz-head .x{display:none}.lz-head .pm{grid-column:4}
+  .acc-row .d,.acc-row .t,.acc-row .x{grid-column:1 / -1}
   .lz-body{padding-top:14px;padding-bottom:48px}
   .lz-img{grid-column:1 / -1;aspect-ratio:4 / 3;margin-top:26px}
   .lz-txt p+p{margin-top:1em}
   .vz{margin-top:104px}
   .vz-q{padding-block:34px var(--sig-pad, 0px)}
-  .vz-sig{width:clamp(92px, 30vw, 124px);right:calc(max(var(--m), 16px, env(safe-area-inset-right, 0px)) + 22px)}
+  .vz-sig{width:clamp(84px, 24vw, 110px)}
   .vz-q::before{font-size:64px;margin-bottom:14px}
-  .vz-q p{font-size:clamp(18px, 5.6vw, 25px);max-width:none;text-align:left}
-  .vz + .dm{margin-top:104px}
+  .vz-q p{font-size:clamp(27px, 8.4vw, 36px);line-height:1.1;max-width:none;text-align:left}
+  .vz + .dm{margin-top:60px}
   .dm{margin-top:104px}
-  .dm-txt{grid-column:1 / -1}
+  .dm-d{padding-left:calc(var(--dotsz) + 12px)}
   .proj-title{font-size:var(--pj-fs, var(--fs-h))}
-  .idx-row .t,.acc-btn .t,.lz-head .t{white-space:normal}   /* colonnes très étroites sur téléphone : les titres de liste peuvent passer à la ligne */
+  .idx-row .t,.lz-head .t,.dm-b .t,.p-title{white-space:normal}   /* colonnes très étroites sur téléphone : les titres peuvent passer à la ligne */
   .bio p,.dm-txt,.proj-desc,.proj-text,.lz-txt p{text-align:left}
 }
 
@@ -691,12 +722,11 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   *,*::before,*::after{animation:none !important;transition:none !important}
   .mask>.mi{transform:none}
   .fade{opacity:1;transform:none}
-  .dd{clip-path:none}
+  .dd{clip-path:none;opacity:1;transform:none}
   .hd{transform:none}
   [data-words] .w{color:var(--ink)}
   .js [data-reveal]:not(.portrait){opacity:1;transform:none}
   .js .portrait[data-reveal]{clip-path:none}
-  .js .vz-q .vw{opacity:1;transform:none}
   .js .vz-q::before{opacity:1}
   .js .vz-sig{clip-path:none}
   .js #view-projet:not(.is-stage) .pj .proj-aside .mask>.mi{transform:none}
@@ -748,8 +778,8 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       <i class="hd" style="--i:7;left:calc(var(--m) + 7 * var(--hu));top:calc(50%)" aria-hidden="true"></i>
       <i class="hd" style="--i:8;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 183 * var(--hu))" aria-hidden="true"></i>
       <nav class="h-cta fade late2" aria-label="Accès rapide">
-        <a class="h-link l1" href="#portfolio" data-roll="Portfolio">Portfolio</a>
-        <a class="h-link l2" href="#cv" data-roll="C.V">C.V</a>
+        <a class="h-link l1" href="#portfolio">Portfolio</a>
+        <a class="h-link l2" href="#cv">C.V</a>
       </nav>
       <div class="h-doodle" id="doodle" aria-hidden="true"><div class="float"><div class="dd" id="dd"><i class="dd-fill"></i><i class="dd-line"></i></div></div></div>
       <button class="h-hint fade late2" type="button" id="h-hint" aria-label="Défiler vers la suite"><i></i></button>
@@ -770,7 +800,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
             <p data-edit="bio.1" data-just>Mon univers créatif ne s'arrête pas aux frontières du visuel. L’écriture, intimement liée à la musique, ainsi que les jeux de stratégie qui ont façonné ma jeunesse, sont autant de mondes qui ont forgé mon regard.</p>
             <p data-edit="bio.2" data-just>Ces terrains d’expression pluriels nourrissent ma sensibilité à la communication et mon attachement à la culture populaire.</p>
           </div>
-          <div class="bio-cta"><a class="lnk" href="#a-propos">Lire mon parcours<i class="ic ic-ar" aria-hidden="true"></i></a></div>
+          <div class="bio-cta"><a class="btn-cv" href="#a-propos"><span>Lire mon parcours</span><i class="ic ic-ar" aria-hidden="true"></i></a></div>
         </div>
       </div>
     </section>
@@ -840,8 +870,8 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
         <h2 class="c1-4 label" id="t-parcours">Parcours</h2>
         <p class="right mono muted"><span>Formation, expériences, compétences</span></p>
       </div>
+      <div class="lz-stack" id="acc"></div>
       <div class="wrap">
-        <div class="acc" id="acc" data-reveal></div>
         <div class="cv-actions"><a class="btn-cv is-off" id="cv-pdf" data-link="cv" href="#" data-todo="1" aria-disabled="true"><span>C.V — PDF</span><span class="todo bc-todo">Bientôt</span><i class="ic ic-ar d" aria-hidden="true"></i></a></div>
       </div>
     </section>
@@ -850,7 +880,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       <div class="sec-head wrap grid vz-head" id="vz-head">
         <h2 class="c1-4 label" id="t-vis">Vision</h2>
       </div>
-      <blockquote class="vz-q wrap" id="vision"><p id="vz-p" data-edit="att.v" data-quote data-type data-fit data-just></p><div class="vz-sig" id="vz-sig" role="img" aria-label="Signature de Tim Bosson"><svg viewBox="0 0 1107.09 931.9" aria-hidden="true" focusable="false"><path d="M1007.07,530.73c-3.41-2.82-12.77,5.43-16.94,8.45-24.27,21.27-51.92,41.91-82.26,56.72-28.82,14.47-79.19,33.88-102.73,9.62-22.66-31.2,10.49-81.12-12.77-111.47-24.53-13.43-45.05,24.49-55.72,37.64-19.11,27.57-37.79,55.25-55.53,83.26-15.55,24.95-18.24,17.85-13.69-3.9,3.65-20.35,7.29-40.96,8.79-61.38,3.71-22.33-11.87-51.05-42.49-23.28-28.87,30.55-44.09,66.75-67.04,99.5-20.41,28.61-5.45-14.68-3.06-24.32,2.26-13.46,37.27-112.19-11.75-83.51-14.72,12.62-21.68,30.62-30.69,45.53-22.59,39.12-42.26,79.18-66.55,117.99-29.38,48.84-48.59,65.12-33.34-1.13,5.4-26.8,13.83-52.66,24.7-78.87,2.34-10.5,26.8-51.13,5.8-52.42-16.35,5.75-23.07,25.62-29.9,37.58-19.41,38.83-42.2,76.88-65.3,114.78-18.5,30.58-83.2,136.34-80.39,41.88,4.79-108.19,37.59-216.41,87.71-320.88,11.53-24.05,22.48-48.24,32.08-72.62,6.92-24.01,25.95-41.94,59.83-46.03,107.84-21.52,216.12-40.79,323.87-62.62,34.94-8.49,73.36-10.55,106.9-21.98,35.97-21.96-88.5,5.23-96.56,5.55-90.34,14.17-179.7,31.72-269.69,47.94-101.6,19.88-107.88,26.9-68.83-52.11,14.06-33.65,30.4-67.36,42.48-101.34,5.91-37.02-23.98-12.86-31.7,6.74-15.98,30.26-30.87,60.26-45.74,90.77-15.98,25.63-19.84,57.16-44.79,79.14-9.66,6.95-23.41,10.4-36.17,12.92-36.07,7.13-71.97,15.38-108.08,22.57-38.88,9.05-79.92,14.7-117.98,25.8-21.85,8.48-1.21,12.57,12.57,10.89,14.3-1.04,29.02-4.27,43.17-7.08,40.69-8.53,81.68-15.59,122.37-24.36,23.85-3.18,85.42-26.45,71.42,9.57-39.4,89.4-60.03,182.13-107.68,269.93-26.58,53.09-52.14,106.9-85.01,158.51-7.11,15.67-38.76,43.16-33.74,56.62,33.42,11.63,111.12-159.2,127.03-180.6,6.84-3.54-2.44,24.81-2.34,28.8-5.32,32.59-7.04,66.47-3.06,98.55,1.99,20.54,22.29,39.62,50.49,21.33,34.01-24.68,53.2-58.77,73.99-89.52,12.18-19.84,15.91-25.02,11.02,1.58-7.14,26.99,9.71,60.48,47.29,28.35,35.91-33.75,54.15-76.68,76.03-115.54,10.09-16.64,17.43-37.68,30.99-52.62,3.65-.19.99,7.08.73,10.27-7.21,32.04-19.47,63.52-24.3,95.88-1.17,47.97,38.75,7.72,49.38-14.83,20.55-32.68,40.31-65.62,61.34-98.21,32.83-52.32,15.28,27.19,12.35,41.54-3,19.17-13.02,41.55-3.85,59.65,23.9,22.65,50.59-26.43,60.77-40.34,18.34-27.33,36.68-55.07,55-82.45,30.09-47.14,14.5,23.98,17.09,37.78-1.04,85.39,108.15,57.08,170.02,14.35,25.49-17.44,58.92-39.17,64.48-64.52L1007.07,530.73Z"/></svg></div></blockquote>
+      <blockquote class="vz-q wrap" id="vision" data-words><p id="vz-p" data-edit="att.v" data-quote data-just></p><div class="vz-sig" id="vz-sig" role="img" aria-label="Signature de Tim Bosson"><svg viewBox="0 0 1107.09 931.9" aria-hidden="true" focusable="false"><path d="M1007.07,530.73c-3.41-2.82-12.77,5.43-16.94,8.45-24.27,21.27-51.92,41.91-82.26,56.72-28.82,14.47-79.19,33.88-102.73,9.62-22.66-31.2,10.49-81.12-12.77-111.47-24.53-13.43-45.05,24.49-55.72,37.64-19.11,27.57-37.79,55.25-55.53,83.26-15.55,24.95-18.24,17.85-13.69-3.9,3.65-20.35,7.29-40.96,8.79-61.38,3.71-22.33-11.87-51.05-42.49-23.28-28.87,30.55-44.09,66.75-67.04,99.5-20.41,28.61-5.45-14.68-3.06-24.32,2.26-13.46,37.27-112.19-11.75-83.51-14.72,12.62-21.68,30.62-30.69,45.53-22.59,39.12-42.26,79.18-66.55,117.99-29.38,48.84-48.59,65.12-33.34-1.13,5.4-26.8,13.83-52.66,24.7-78.87,2.34-10.5,26.8-51.13,5.8-52.42-16.35,5.75-23.07,25.62-29.9,37.58-19.41,38.83-42.2,76.88-65.3,114.78-18.5,30.58-83.2,136.34-80.39,41.88,4.79-108.19,37.59-216.41,87.71-320.88,11.53-24.05,22.48-48.24,32.08-72.62,6.92-24.01,25.95-41.94,59.83-46.03,107.84-21.52,216.12-40.79,323.87-62.62,34.94-8.49,73.36-10.55,106.9-21.98,35.97-21.96-88.5,5.23-96.56,5.55-90.34,14.17-179.7,31.72-269.69,47.94-101.6,19.88-107.88,26.9-68.83-52.11,14.06-33.65,30.4-67.36,42.48-101.34,5.91-37.02-23.98-12.86-31.7,6.74-15.98,30.26-30.87,60.26-45.74,90.77-15.98,25.63-19.84,57.16-44.79,79.14-9.66,6.95-23.41,10.4-36.17,12.92-36.07,7.13-71.97,15.38-108.08,22.57-38.88,9.05-79.92,14.7-117.98,25.8-21.85,8.48-1.21,12.57,12.57,10.89,14.3-1.04,29.02-4.27,43.17-7.08,40.69-8.53,81.68-15.59,122.37-24.36,23.85-3.18,85.42-26.45,71.42,9.57-39.4,89.4-60.03,182.13-107.68,269.93-26.58,53.09-52.14,106.9-85.01,158.51-7.11,15.67-38.76,43.16-33.74,56.62,33.42,11.63,111.12-159.2,127.03-180.6,6.84-3.54-2.44,24.81-2.34,28.8-5.32,32.59-7.04,66.47-3.06,98.55,1.99,20.54,22.29,39.62,50.49,21.33,34.01-24.68,53.2-58.77,73.99-89.52,12.18-19.84,15.91-25.02,11.02,1.58-7.14,26.99,9.71,60.48,47.29,28.35,35.91-33.75,54.15-76.68,76.03-115.54,10.09-16.64,17.43-37.68,30.99-52.62,3.65-.19.99,7.08.73,10.27-7.21,32.04-19.47,63.52-24.3,95.88-1.17,47.97,38.75,7.72,49.38-14.83,20.55-32.68,40.31-65.62,61.34-98.21,32.83-52.32,15.28,27.19,12.35,41.54-3,19.17-13.02,41.55-3.85,59.65,23.9,22.65,50.59-26.43,60.77-40.34,18.34-27.33,36.68-55.07,55-82.45,30.09-47.14,14.5,23.98,17.09,37.78-1.04,85.39,108.15,57.08,170.02,14.35,25.49-17.44,58.92-39.17,64.48-64.52L1007.07,530.73Z"/></svg></div></blockquote>
     </section>
 
     <!-- Domaines d'expertise : même section et même nom que sur l'accueil -->
@@ -1145,7 +1175,8 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       }
     }
     const em = parseFloat(cs.fontSize);
-    if (innerWidth <= 760 || W < 15 * em) { loosen(el, W, true); if (el._ts) flat(el); el.style.textAlign = 'left'; return; }   // téléphone, colonne étroite : alignement à gauche
+    if (true) { loosen(el, W, true);   // texte en drapeau : pas de justification, un seul interlettrage et un seul espacement de mots, partout
+      if (el._ts) flat(el); el.style.textAlign = 'left'; return; }   // téléphone, colonne étroite : alignement à gauche
     loosen(el, W, false);
     el.style.textAlign = '';
     const key = `${W}|${el._rev || 0}|${fontRev}|${cs.fontFamily}|${cs.fontSize}|${cs.fontWeight}`;
@@ -1181,41 +1212,8 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   const typesetAll = scope => $$('[data-just]', scope || document).forEach(typeset);
   let tsT;
   addEventListener('resize', () => { clearTimeout(tsT); tsT = setTimeout(() => { typesetAll(); lenis?.resize(); }, 120); });
-  document.fonts?.addEventListener?.('loadingdone', () => { fontRev++; typesetAll(); lenis?.resize(); rollKern(); relayout(); });
+  document.fonts?.addEventListener?.('loadingdone', () => { fontRev++; typesetAll(); lenis?.resize(); relayout(); });
 
-  /* ---------- Liens de l'accueil : les lettres roulent au survol ----------
-     Chaque lettre est dupliquée dans une petite fenêtre ; l'approche de la souris fait glisser la pile, lettre après lettre.
-     L'approche (crénage) entre deux lettres est reprise de la police : le mot garde sa forme. */
-  function buildRoll(a) {
-    const label = (a.dataset.roll || a.textContent).trim().toUpperCase();
-    a.setAttribute('aria-label', a.dataset.roll || a.textContent.trim());
-    const wrap = document.createElement('span');
-    wrap.className = 'roll';
-    wrap.setAttribute('aria-hidden', 'true');
-    [...label].forEach((ch, i) => {
-      const c = document.createElement('span'), t1 = document.createElement('span'), t2 = document.createElement('span');
-      c.className = 'rc'; c.style.setProperty('--i', i);
-      t1.textContent = t2.textContent = ch === ' ' ? ' ' : ch;
-      c.append(t1, t2);
-      wrap.appendChild(c);
-    });
-    a.replaceChildren(wrap);
-  }
-  function rollKern() {
-    $$('.roll').forEach(r => {
-      const cs = getComputedStyle(r), fs = parseFloat(cs.fontSize), cells = $$('.rc', r);
-      mctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      cells.forEach((c, i) => {
-        if (!i) return;
-        const p = cells[i - 1].firstChild.textContent, q = c.firstChild.textContent;
-        const k = mctx.measureText(p + q).width - mctx.measureText(p).width - mctx.measureText(q).width;
-        c.style.marginLeft = (k / fs).toFixed(4) + 'em';
-      });
-    });
-  }
-  $$('[data-roll]').forEach(buildRoll);
-
-  rollKern();
 
   const ARROW_MOD = { '→': '', '←': ' l', '↑': ' u', '↓': ' d', '↗': ' ne' };
   function setRich(el, v) {
@@ -1357,83 +1355,82 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       if (v !== w.v) { w.v = v; w.el.style.color = v >= 100 ? 'var(--ink)' : v <= 0 ? 'var(--grey-soft)' : `color-mix(in srgb, var(--ink) ${v}%, var(--grey-soft))`; }
     });
   }
-  /* ---------- Menus déroulants : ils s'ouvrent au survol (souris), un seul à la fois ----------
-     Le survol compte seulement si le curseur a vraiment bougé : quand la page défile ou que les lignes se déplacent sous un curseur immobile, rien ne s'ouvre.
-     Au clic (souris), le menu s'ouvre s'il ne l'est pas déjà, mais ne se referme pas. Clavier et téléphone : comme avant (un appui ouvre ou ferme). */
-  let realX = -1, realY = -1, realT = 0;
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    if (Math.abs(e.clientX - realX) + Math.abs(e.clientY - realY) >= 1) { realX = e.clientX; realY = e.clientY; realT = performance.now(); }
-  }, { passive: true });
-  function accOpenOnly(b, after) {
-    const keep = b.closest('.acc-item');
-    $$('.acc-item', b.closest('.acc')).forEach(it => {
-      const on = it === keep;
-      it.classList.toggle('open', on);
-      $('.acc-btn', it).setAttribute('aria-expanded', String(on));
-    });
-    after?.();
-    setTimeout(() => { lenis?.resize(); sizeFooter(); }, 650);
-  }
-  /* Survol « avec intention » : un menu ne s'ouvre que lorsque la souris s'arrête sur sa ligne (≈ 0,12 s). En traversant la liste, aucune ligne ne s'ouvre au passage, et quand une ligne glisse
-     sous un curseur immobile (le menu précédent se referme), rien ne s'ouvre non plus : il faut bouger la souris d'au moins 30 px depuis la dernière ouverture. */
-  const mouseClick = e => (e.pointerType ? e.pointerType === 'mouse' : finePointer && e.detail > 0);   // clic à la souris (et non au clavier ni au doigt)
-  function hoverAccordion(container, open) {
-    let timer = 0, endT = 0, pend = null, lockUntil = 0, ax = -1e4, ay = -1e4, lx = -1e4, ly = -1e4, sx = 0, sy = 0, lastMove = 0;
-    const dist = (x, y, u, v) => Math.abs(x - u) + Math.abs(y - v);
-    const closedBtn = el => { const b = el?.closest?.('.acc-btn'); return b && container.contains(b) && !b.closest('.acc-item').classList.contains('open') ? b : null; };
-    const go = b => {
-      clearTimeout(timer); pend = null;
-      ax = lx; ay = ly; lockUntil = performance.now() + 520;
-      open(b);
-      clearTimeout(endT); endT = setTimeout(settle, 540);
-    };
-    const settle = () => {   // le menu a fini de glisser : si la souris vient de se diriger volontairement vers une autre ligne, on l'ouvre
-      if (performance.now() - lastMove > 220 || dist(lx, ly, ax, ay) < 30) return;
-      const b = closedBtn(document.elementFromPoint(lx, ly));
-      if (b) go(b);
-    };
-    container.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      if (e.movementX === 0 && e.movementY === 0) return;   // mouvement « fantôme » : le navigateur répète la dernière position quand la page défile ou change sous une souris immobile
-      if (dist(e.clientX, e.clientY, lx, ly) < 1) return;
-      lx = e.clientX; ly = e.clientY; lastMove = performance.now();
-      const b = closedBtn(e.target);
-      if (!b || performance.now() < lockUntil || dist(lx, ly, ax, ay) < 30) { clearTimeout(timer); pend = null; return; }
-      if (pend === b && dist(lx, ly, sx, sy) < 6) return;   // quasi immobile : le délai continue
-      clearTimeout(timer); pend = b; sx = lx; sy = ly;
-      timer = setTimeout(() => {
-        pend = null;
-        if (b.matches(':hover') && performance.now() >= lockUntil && !b.closest('.acc-item').classList.contains('open')) go(b);
-      }, 120);
-    });
-    container.addEventListener('pointerout', e => {
-      const b = e.target.closest?.('.acc-btn');
-      if (b && !b.contains(e.relatedTarget)) { clearTimeout(timer); pend = null; }
-    });
-  }
-  /* ---------- Domaines d'expertise : la même section (menu déroulant, comme le C.V) sur l'accueil et sur À propos ---------- */
-  $$('[data-dm]').forEach((sec, n) => {
+  /* ---------- Domaines d'expertise : une liste qui se déroule au défilement (accueil et À propos) ----------
+     Ordinateur : la liste reste épinglée, chaque pas de défilement allume le point suivant et sa description apparaît à droite de son nom.
+     Le survol d'un nom (ou le focus clavier) montre sa description sans rien changer au défilement ; le clic y emmène la page. */
+  const dmSecs = $$('[data-dm]').map((sec, n) => {
     sec.setAttribute('aria-labelledby', `t-dm${n}`);
-    sec.innerHTML = `<div class="sec-head wrap grid no-rule"><h2 class="c1-4 label" id="t-dm${n}">Domaines d’expertise</h2><p class="right mono muted"><span>Ce que je pratique</span></p></div>`
-      + `<div class="wrap"><div class="acc" data-reveal>${Array.from({ length: NK }, (_, i) => `<div class="acc-item${i ? '' : ' open'}"><h3><button class="acc-btn" type="button" id="dm${n}-b${i}" aria-controls="dm${n}-p${i}" aria-expanded="${i ? 'false' : 'true'}"><span class="d mono">${pad(i + 1)}</span><span class="t" data-edit="kw.${i}.name"></span><i class="pm ic ic-plus" aria-hidden="true"></i></button></h3><div class="acc-panel" id="dm${n}-p${i}" role="region" aria-labelledby="dm${n}-b${i}"><div><div class="acc-row dm-row"><p class="dm-txt" data-edit="kw.${i}.desc" data-just></p></div></div></div></div>`).join('')}</div></div>`;
-    hoverAccordion(sec, b => accOpenOnly(b));
-    sec.addEventListener('click', e => {
-      const b = e.target.closest('.acc-btn');
-      if (!b) return;
-      if (mouseClick(e)) { accOpenOnly(b); return; }   // souris : le survol ouvre, le clic ne ferme pas
-      const item = b.closest('.acc-item'), open = !item.classList.contains('open');
-      item.classList.toggle('open', open);
-      b.setAttribute('aria-expanded', String(open));
-      setTimeout(() => { lenis?.resize(); sizeFooter(); }, 650);
+    sec.innerHTML = `<div class="dm-track" style="--n:${NK}"><div class="dm-pin"><div class="sec-head wrap grid no-rule"><h2 class="c1-4 label" id="t-dm${n}">Domaines d’expertise</h2><p class="right mono muted"><span>Ce que je pratique</span></p></div><div class="wrap"><ol class="dm-list">`
+      + Array.from({ length: NK }, (_, i) => `<li class="dm-i" style="--i:${i}" data-reveal><button class="dm-b" type="button" data-i="${i}"><i class="dm-dot" aria-hidden="true"></i><span class="d mono">${pad(i + 1)}</span><span class="t" data-edit="kw.${i}.name"></span></button><div class="dm-d"><p class="dm-txt" data-edit="kw.${i}.desc" data-just></p></div></li>`).join('')
+      + '</ol></div></div><div class="dm-run" aria-hidden="true"></div></div>';
+    const d = { sec, track: $('.dm-track', sec), pin: $('.dm-pin', sec), items: $$('.dm-i', sec), k: 0, shown: -2, hov: -1, pinned: false };
+    d.items.forEach((li, i) => {
+      const b = $('.dm-b', li);
+      b.addEventListener('pointerenter', e => { if (d.pinned && e.pointerType === 'mouse') { d.hov = i; dmShow(d); } });
+      b.addEventListener('pointerleave', () => { if (d.hov === i) { d.hov = -1; dmShow(d); } });
+      b.addEventListener('focus', () => { if (d.pinned && b.matches(':focus-visible')) { d.hov = i; dmShow(d); } });
+      b.addEventListener('blur', () => { if (d.hov === i) { d.hov = -1; dmShow(d); } });
+      b.addEventListener('click', () => { if (d.pinned && !root.classList.contains('editing')) { b.blur(); d.hov = -1; dmGo(d, i); } });
     });
+    return d;
   });
+  function dmShow(d) {
+    const k = d.hov >= 0 ? d.hov : d.k;
+    if (k === d.shown) return;
+    d.shown = k;
+    d.items.forEach((li, j) => { li.classList.toggle('on', j === k); li.classList.toggle('past', j < k); $('.dm-b', li).setAttribute('aria-current', String(j === k)); });
+  }
+  function dmGo(d, i) {
+    const r = d.track.getBoundingClientRect(), total = r.height - d.pin.offsetHeight, top0 = parseFloat(getComputedStyle(d.pin).top) || 0;
+    scrollTo(scrollY + r.top - top0 + total * (i + 0.5) / NK, false);
+  }
+  function dmSnap(d) {
+    if (!d.pinned || root.classList.contains('editing') || pressed || lenis?.isScrolling) { if (d.pinned) { clearTimeout(d.snapT); d.snapT = setTimeout(() => dmSnap(d), 280); } return; }
+    const r = d.track.getBoundingClientRect(), total = r.height - d.pin.offsetHeight, top0 = parseFloat(getComputedStyle(d.pin).top) || 0;
+    const p = total > 0 ? (top0 - r.top) / total : 0;
+    if (p <= 0.02 || p >= 0.98) return;
+    const i = Math.min(NK - 1, Math.max(0, Math.round(p * NK - 0.5))), dy = (top0 - r.top) - total * (i + 0.5) / NK;
+    if (Math.abs(dy) > 6) scrollTo(scrollY - dy, false);
+  }
+  function dmLayout() {   // épinglé : ordinateur, mouvement autorisé, hors mode édition (sinon tout est affiché à la suite)
+    const on = innerWidth > 760 && !reduced && !root.classList.contains('editing');
+    let changed = false;
+    dmSecs.forEach(d => {
+      if (d.pinned === on) return;
+      d.pinned = on; changed = true; d.shown = -2; d.hov = -1;
+      d.sec.classList.toggle('is-pinned', on);
+      if (!on) d.items.forEach(li => li.classList.remove('on', 'past'));
+    });
+    if (changed) { relayout(); lenis?.resize(); sizeFooter(); }
+  }
+  function updateDm() {
+    dmLayout();
+    dmSecs.forEach(d => {
+      if (!d.pinned || !d.sec.offsetParent) return;
+      const r = d.track.getBoundingClientRect(), total = r.height - d.pin.offsetHeight, top0 = parseFloat(getComputedStyle(d.pin).top) || 0;
+      const p = total > 0 ? clamp((top0 - r.top) / total, 0, 1) : 0;
+      d.k = Math.min(NK - 1, Math.floor(p * NK));
+      dmShow(d);
+      if (Math.abs(scrollY - (d.lastY ?? scrollY)) > 0.5) {   // l'utilisateur fait défiler, puis s'arrête entre deux noms : la page glisse doucement jusqu'au plus proche (guidé, sans à-coup)
+        clearTimeout(d.snapT);
+        if (p > 0.02 && p < 0.98 && !reduced) d.snapT = setTimeout(() => dmSnap(d), 280);
+      }
+      d.lastY = scrollY;
+    });
+  }
   const wordGroups = $$('[data-words]');
   function updateWords(vh) {
     wordGroups.forEach(group => {
       if (!group.offsetParent) return;
       const r = group.getBoundingClientRect();
       if (r.bottom < -200 || r.top > vh + 200) return;
+      if (group.classList.contains('vz-q')) {   // la citation : tout est noir quand elle occupe l'écran entier
+        const top = $('p', group).getBoundingClientRect().top, bar = $('#topbar').offsetHeight;
+        const q = reduced ? 1 : clamp((vh * 0.9 - top) / (vh * 0.9 - bar - vh * 0.16), 0, 1);
+        paint(wordsOf(group), q);
+        vz.classList.toggle('is-done', q > 0.97);
+        return;
+      }
       const start = vh * 0.82, end = vh * 0.4;
       paint(wordsOf(group), reduced ? 1 : clamp((start - r.top) / (r.height + start - end), 0, 1));
     });
@@ -1543,10 +1540,18 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     slides.forEach((a, i) => a.setAttribute('aria-label', `${P(i, 'title')}, ${P(i, 'disc')}`));
     C.active = -1;
   }
-  const C = { pos: 1, target: 1, drag: null, moved: 0, active: -1 };
+  const C = { pos: 1, target: 1, drag: null, moved: 0, active: -1, hover: false, focus: false, rest: 0 };
+  /* Défilement infini et lent : le carrousel avance seul (≈ 0,075 vignette par seconde) pour montrer qu'il se fait glisser et qu'on peut cliquer.
+     Il s'arrête dès que la souris le survole, qu'on le touche ou qu'une vignette a le focus, se cale sur la vignette la plus proche, et reprend après un temps de repos. */
+  const DRIFT = 0.075 / 60;
+  const rest = ms => { C.rest = performance.now() + ms; };
   const step = () => slides[0].offsetWidth + (innerWidth <= 760 ? 12 : 24 * U1() * UC);
   const wrapD = d => ((d + N / 2) % N + N) % N - N / 2;
-  function carRender() {
+  function carRender(dt = 1) {
+    if (!reduced && !C.drag && !C.hover && !C.focus && performance.now() > C.rest) {
+      const r = car.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) C.target += DRIFT * dt;
+    }
     C.pos = C.drag ? C.target : lerp(C.pos, C.target, reduced ? 1 : 0.11);
     if (Math.abs(C.pos - C.target) < 0.0005) C.pos = C.target;
     const s = step();
@@ -1568,8 +1573,12 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       setTimeout(() => { cap.textContent = `${P(act, 'title')}\u00A0— ${P(act, 'disc')}`; cap.style.transform = ''; }, reduced ? 0 : 220);
     }
   }
-  $('#gal-prev').addEventListener('click', () => { C.target = Math.round(C.target) - 1; });
-  $('#gal-next').addEventListener('click', () => { C.target = Math.round(C.target) + 1; });
+  $('#gal-prev').addEventListener('click', () => { C.target = Math.round(C.target) - 1; rest(5000); });
+  $('#gal-next').addEventListener('click', () => { C.target = Math.round(C.target) + 1; rest(5000); });
+  car.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { C.hover = true; C.target = Math.round(C.target); } });
+  car.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { C.hover = false; rest(1200); } });
+  car.addEventListener('focusin', () => { C.focus = true; C.target = Math.round(C.target); });
+  car.addEventListener('focusout', () => { C.focus = false; rest(1200); });
   car.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     C.drag = { x: e.clientX, t: C.target, last: e.clientX, v: 0, time: performance.now() };
@@ -1589,17 +1598,18 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     const fling = clamp(-C.drag.v * 6, -1.4, 1.4);
     C.target = Math.round(C.target + (C.moved > 4 ? fling * 0.5 : 0));
     C.drag = null;
+    rest(5000);
   });
   car.addEventListener('click', e => {
     const s = e.target.closest('.slide');
     if (!s) return;
     if (C.moved > 6) { e.preventDefault(); return; }
     const d = Math.round(parseFloat(s.dataset.d));
-    if (d !== 0) { e.preventDefault(); C.target = Math.round(C.target) + d; }
+    if (d !== 0) { e.preventDefault(); C.target = Math.round(C.target) + d; rest(5000); }
   });
   car.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') { C.target = Math.round(C.target) - 1; e.preventDefault(); }
-    if (e.key === 'ArrowRight') { C.target = Math.round(C.target) + 1; e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { C.target = Math.round(C.target) - 1; rest(5000); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { C.target = Math.round(C.target) + 1; rest(5000); e.preventDefault(); }
   });
   let wheelT;
   car.addEventListener('wheel', e => {
@@ -1896,20 +1906,34 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   /* Signature : à droite de la dernière ligne de la citation, le haut aligné sur cette ligne (elle descend dans la marge basse, jamais sur le texte).
      Si la dernière ligne ne laisse pas assez de place, elle passe sous la citation, à droite. --n (nombre de mots) règle son apparition : après le dernier mot. */
   const vzSig = $('#vz-sig');
-  function placeSig() {
-    if (!vzSig || vzP.closest('[hidden]')) return;
-    const words = $$('.vw', vzP);
+  function placeSig() {   // petite signature, à droite de la dernière ligne ; si la place manque, juste dessous (jamais sur le texte)
+    if (!vzSig || vzP.closest('[hidden]') || !vz.offsetParent) return;
+    const words = $$('.w', vzP);
     if (!words.length) return;
-    vz.style.setProperty('--n', words.length);
-    const q = vzSig.parentElement, last = words[words.length - 1];
-    const qr = q.getBoundingClientRect(), pr = vzP.getBoundingClientRect(), wr = last.getBoundingClientRect();
-    const ty = new DOMMatrix(getComputedStyle(last).transform).m42 || 0;   // décalage d'apparition du mot (0 une fois écrit)
-    const lineTop = wr.top - ty - qr.top, lineH = wr.height, sw = vzSig.offsetWidth, sh = vzSig.offsetHeight;
-    const sigLeft = qr.right - parseFloat(getComputedStyle(vzSig).right) - sw;   // bord gauche de la signature (elle est décalée vers l'intérieur de la page)
-    const free = sigLeft - wr.right - parseFloat(getComputedStyle(last).fontSize) * 0.8;
-    const top = free >= 0 ? lineTop : lineTop + lineH + parseFloat(getComputedStyle(last).fontSize) * 0.35;
+    const q = vzSig.parentElement, cs = getComputedStyle(q), u1 = U1();
+    const qr = q.getBoundingClientRect(), pr = vzP.getBoundingClientRect(), lh = parseFloat(getComputedStyle(vzP).lineHeight) || pr.height / 4;
+    const sw = vzSig.offsetWidth, sh = vzSig.offsetHeight;
+    const cl = parseFloat(cs.paddingLeft), cw = qr.width - cl - parseFloat(cs.paddingRight);
+    const left = cl + cw - sw, lastBottom = pr.bottom - qr.top;
+    const rects = words.map(w => { const r = w.getBoundingClientRect(), cy = (r.top + r.bottom) / 2 - qr.top; return { l: r.left - qr.left, r: r.right - qr.left, t: cy - lh / 2, b: cy + lh / 2 }; });
+    const gap = 18 * u1, hit = top => rects.some(r => r.r + gap > left && r.l - gap < left + sw && r.b + 2 > top && r.t - 2 < top + sh);
+    let top = lastBottom - sh;
+    while (top < lastBottom + 24 * u1 && hit(top)) top += 4;
+    vzSig.style.left = left.toFixed(1) + 'px';
     vzSig.style.top = top.toFixed(1) + 'px';
-    q.style.setProperty('--sig-pad', Math.max(0, top + sh - (lineTop + lineH)).toFixed(1) + 'px');
+    q.style.setProperty('--sig-pad', Math.max(24 * u1, top + sh - lastBottom + 24 * u1).toFixed(1) + 'px');
+  }
+  /* Vision : la citation prend toute la page (ajustée à la fenêtre : le plus grand corps où l'ensemble tient dans la hauteur visible) */
+  function fitVision() {
+    if (!vz || !vz.offsetParent || vzP.closest('[hidden]')) return;
+    const target = innerHeight - $('#topbar').offsetHeight;
+    const ok = f => { vzP.style.fontSize = f.toFixed(2) + 'px'; placeSig(); return vzP.scrollWidth <= vzP.clientWidth + 1 && vz.getBoundingClientRect().height <= target; };
+    vzP.style.fontSize = '';
+    typeset(vzP);
+    let lo = 18, hi = Math.min(320, innerWidth / 4);
+    if (!ok(lo)) { return; }
+    for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
+    ok(lo);
   }
   /* ---------- Titrages sur une seule ligne ----------
      Aucun titre ne passe à la ligne. Si le plus long ne tient pas dans sa colonne, la taille est réduite juste ce qu'il faut (jamais sous 60 % sur ordinateur, 50 % sur téléphone),
@@ -1960,43 +1984,59 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     });
   }
   // mise en page à recalculer quand la fenêtre, la police ou le texte changent
+  /* Résumé : le texte prend toute la hauteur de la photo (taille ajustée au plus grand corps qui tient, bouton compris), sur ordinateur */
+  function fitBio() {
+    const bio = $('.bio'), fig = $('#resume .portrait'), cta = $('.bio-cta');
+    if (!bio || !fig || !cta || !bio.offsetParent) return;
+    const ps = $$('p[data-just]', bio);
+    const set = f => { bio.style.fontSize = f ? f.toFixed(2) + 'px' : ''; ps.forEach(typeset); };
+    cta.style.marginTop = '';
+    set(0);
+    if (innerWidth <= 760 || root.classList.contains('editing')) return;
+    const fb = () => fig.getBoundingClientRect().bottom, cb = () => cta.getBoundingClientRect().bottom;
+    const f0 = parseFloat(getComputedStyle(bio).fontSize);
+    if (cb() >= fb()) return;
+    let lo = f0, hi = f0 * 2.8;
+    for (let k = 0; k < 10; k++) { const mid = (lo + hi) / 2; set(mid); if (cb() <= fb()) lo = mid; else hi = mid; }
+    set(lo);
+    const slack = fb() - cb();
+    if (slack > 0.5) cta.style.marginTop = `calc(40 * var(--u) + ${slack.toFixed(1)}px)`;   // le bouton s'aligne sur le bas de la photo
+  }
   function relayout() {
+    fitBio();
+    fitVision();
     placeSig();
     fitCaption();
     fitProjectTitles();
-    fitOverflow('.idx-row .t, .acc-btn .t, .lz-head .t');
+    fitOverflow('.idx-row .t, .lz-head .t, .dm-b .t');
     // projets : mode d'affichage (scène épinglée ou projets à la suite), puis mesure de chaque phase du défilement
     setStageMode();
     if (!staged) pjSecs.forEach(s => s.aside.classList.remove('compact'));
     else if (current?.view === 'projet') measureProjects();
   }
 
-  /* ---------- Parcours : menu déroulant (survol), généré depuis le contenu ---------- */
+  /* ---------- Parcours : des cartes dont le titre reste accroché au défilement (comme les Loisirs), générées depuis le contenu ---------- */
   const accEl = $('#acc');
-  const cvOpen = new Set([0]);
   function renderCV() {
     const sig = JSON.stringify(Array.from({ length: NCV }, (_, i) => [T(`cv.${i}.title`), T(`cv.${i}.sub`), T(`cv.${i}.rows`)]));
     if (accEl._v === sig) return;
     accEl._v = sig;
     accEl.replaceChildren(...Array.from({ length: NCV }, (_, i) => {
-      const item = document.createElement('div');
-      item.className = 'acc-item' + (cvOpen.has(i) ? ' open' : '');
-      const h3 = document.createElement('h3');
-      const b = document.createElement('button');
-      b.className = 'acc-btn'; b.type = 'button'; b.id = `acc-b${i}`; b.dataset.i = i;
-      b.setAttribute('aria-controls', `acc-${i}`);
-      b.setAttribute('aria-expanded', String(cvOpen.has(i)));
-      b.innerHTML = `<span class="d mono">${pad(i + 1)}</span><span class="t" data-edit="cv.${i}.title"></span><span class="x mono" data-edit="cv.${i}.sub"></span><i class="pm ic ic-plus" aria-hidden="true"></i>`;
-      h3.appendChild(b);
-      const panel = document.createElement('div');
-      panel.className = 'acc-panel'; panel.id = `acc-${i}`;
-      panel.setAttribute('role', 'region'); panel.setAttribute('aria-labelledby', b.id);
-      const inner = document.createElement('div');
+      const card = document.createElement('article');
+      card.className = 'lz-card'; card.style.setProperty('--i', i);
+      card.setAttribute('aria-labelledby', `acc-t${i}`);
+      const head = document.createElement('button');
+      head.className = 'lz-head nonum wrap grid'; head.type = 'button';
+      head.innerHTML = `<span class="t" id="acc-t${i}" data-edit="cv.${i}.title"></span><span class="x mono" data-edit="cv.${i}.sub"></span><span class="pm mono" aria-hidden="true"></span>`;
+      const body = document.createElement('div');
+      body.className = 'lz-body wrap grid';
+      const rows = document.createElement('div');
+      rows.className = 'cv-rows';
       T(`cv.${i}.rows`).split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
         const [d = '', t = '', x = ''] = line.split('|').map(s => s.trim());
         const row = document.createElement('div');
         row.className = 'acc-row';
-        row.dataset.edit = `cv.${i}.rows`; row.dataset.kind = 'list';
+        row.dataset.edit = `cv.${i}.rows`; row.dataset.kind = 'list'; row.dataset.reveal = '';
         [['d mono', d], ['t', t], ['x', x]].forEach(([cls, txt]) => {
           const s = document.createElement('span');
           s.className = cls;
@@ -2004,42 +2044,42 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
           else s.textContent = cls === 'd mono' ? txt : typo(txt);
           row.appendChild(s);
         });
-        inner.appendChild(row);
+        rows.appendChild(row);
       });
-      panel.appendChild(inner);
-      item.append(h3, panel);
-      return item;
+      body.appendChild(rows);
+      card.append(head, body);
+      return card;
     }));
+    setTimeout(() => observeReveals(accEl), 0);
   }
-  const cvOnly = b => accOpenOnly(b, () => { cvOpen.clear(); cvOpen.add(+b.dataset.i); });
-  hoverAccordion(accEl, cvOnly);
-  accEl.addEventListener('click', e => {
-    const b = e.target.closest('.acc-btn');
-    if (!b) return;
-    if (mouseClick(e)) { cvOnly(b); return; }   // souris : le survol ouvre, le clic ne ferme pas
-    const i = +b.dataset.i, item = b.closest('.acc-item');
-    const open = !item.classList.contains('open');
-    item.classList.toggle('open', open);
-    b.setAttribute('aria-expanded', String(open));
-    if (open) cvOpen.add(i); else cvOpen.delete(i);
-    setTimeout(() => { lenis?.resize(); sizeFooter(); }, 650);
-  });
 
-  /* ---------- Loisirs : cartes empilées ---------- */
-  const lzStack = $('#lz-stack'), lzCards = $$('.lz-card', lzStack);
-  function lzTargets() {
-    const top0 = lzStack.getBoundingClientRect().top + scrollY;
-    const lzh = $('.lz-head', lzCards[0]).offsetHeight, bar = $('#topbar').offsetHeight;
+  /* ---------- Loisirs et Parcours : cartes empilées (le titre lu reste accroché en haut, comme un onglet) ---------- */
+  const stacks = [$('#lz-stack'), accEl].map(el => ({ el }));
+  const cardsOf = s => $$('.lz-card', s.el);
+  function stackTargets(s) {
+    const cards = cardsOf(s);
+    if (!cards.length) return [];
+    const top0 = s.el.getBoundingClientRect().top + scrollY;
+    const lzh = $('.lz-head', cards[0]).offsetHeight, bar = $('#topbar').offsetHeight;
     let acc = 0;
-    return lzCards.map((c, i) => { const y = top0 + acc - (bar + i * lzh); acc += c.offsetHeight; return y; });
+    return cards.map((c, i) => { const y = top0 + acc - (bar + i * lzh); acc += c.offsetHeight; return y; });
   }
-  lzCards.forEach((c, i) => $('.lz-head', c).addEventListener('click', () => scrollTo(lzTargets()[i] + 1, false)));
+  stacks.forEach(s => s.el.addEventListener('click', e => {
+    const h = e.target.closest('.lz-head');
+    if (!h || root.classList.contains('editing')) return;
+    const i = cardsOf(s).indexOf(h.closest('.lz-card'));
+    if (i >= 0) scrollTo(stackTargets(s)[i] + 1, false);
+  }));
   function updateLz() {
-    if (!lzStack.offsetParent) return;
-    let cur = 0;
-    lzTargets().forEach((y, i) => { if (scrollY >= y - 2) cur = i; });
-    lzCards.forEach((c, i) => { c.classList.toggle('is-past', i < cur); c.classList.toggle('is-current', i === cur); });
+    stacks.forEach(s => {
+      if (!s.el.offsetParent) return;
+      const cards = cardsOf(s);
+      let cur = 0;
+      stackTargets(s).forEach((y, i) => { if (scrollY >= y - 2) cur = i; });
+      cards.forEach((c, i) => { c.classList.toggle('is-past', i < cur); c.classList.toggle('is-current', i === cur); });
+    });
   }
+
 
   /* ---------- Rendu global ---------- */
   function renderAll() {
@@ -2158,29 +2198,38 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     });
     root.addEventListener('mouseleave', () => { cur.classList.add('is-hidden'); lab.classList.remove('on'); });
     root.addEventListener('mouseenter', () => { if (M.seen) cur.classList.remove('is-hidden'); });
+    const ICONS = {   // pictogrammes très épais, sans mot : on comprend en voyant
+      prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 5l-7 7 7 7"/></svg>',
+      next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 5l7 7-7 7"/></svg>',
+      open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M8 5h11v11"/></svg>',
+      drag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h22M6 6l-5 6 5 6M18 6l5 6-5 6"/></svg>',
+    };
+    let iconKey = '';
+    function mediaIcon(t) {
+      if (root.classList.contains('editing') || !t || !t.closest) return '';
+      const s = t.closest('.slide');
+      if (s) { const d = Math.round(parseFloat(s.dataset.d)); return d < 0 ? 'prev' : d > 0 ? 'next' : 'open'; }
+      if (t.closest('.carousel')) return 'drag';
+      return t.closest('[data-cursor="media"]') ? 'open' : '';
+    }
+    function setIcon(key) {
+      if (key === iconKey) return;
+      iconKey = key;
+      if (key) { labTxt.innerHTML = ICONS[key]; lab.classList.add('on'); cur.classList.add('is-media'); }
+      else { lab.classList.remove('on'); cur.classList.remove('is-media'); }
+    }
     document.addEventListener('pointerover', e => {
       M.ui = !!e.target.closest('a, button, input, textarea, select, label, [data-edit]');
-      const media = !root.classList.contains('editing') && e.target.closest('[data-cursor="media"], .slide, .carousel');
-      if (media) {
-        let label = media.dataset.cursorLabel || 'Voir';
-        const s = e.target.closest('.slide');
-        if (s) { const d = Math.round(parseFloat(s.dataset.d)); label = d < 0 ? '<i class="ic ic-ar l"></i>Préc.' : d > 0 ? 'Suiv.<i class="ic ic-ar"></i>' : 'Voir'; }
-        else if (media.classList.contains('carousel')) label = 'Glisser';
-        labTxt.innerHTML = label;
-        lab.classList.add('on');
-        cur.classList.add('is-media');
-        return;
-      }
-      lab.classList.remove('on');
-      cur.classList.remove('is-media');
+      setIcon(mediaIcon(e.target));
     });
+    addEventListener('pointermove', e => { if (iconKey) setIcon(mediaIcon(e.target)); }, { passive: true });
+    root.addEventListener('mouseleave', () => setIcon(''));
   }
 
-  /* ---------- Le bonhomme de l'accueil : survol (contour) et apparition (trait qui se dessine) ---------- */
+  /* ---------- Le bonhomme de l'accueil : survol (contour) ; son apparition est en CSS (fondu) ---------- */
   const doodleBox = $('#doodle'), dd = $('#dd');
   try { localStorage.removeItem('tb-theme'); } catch (e) {}   // l'ancien réglage des thèmes de couleurs n'existe plus
   let hot = false;
-  if (!reduced) doodleBox.classList.add('dd-intro');   // le plein reste caché jusqu'à la fin du trait (sécurité : ddIntro.end() le rend toujours)
 
   // Masque de survol : le trait du dessin, élargi d'une dizaine de pixels (le dessin est fait de traits fins : on ne vise pas au pixel près)
   let ddMask = null, ddW = 0, ddH = 0;
@@ -2226,146 +2275,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     hot = v;
     doodleBox.classList.toggle('hot', v);
   }
-  const checkHot = () => setHot(finePointer && M.seen && !M.ui && current?.view === 'accueil' && !doodleBox.classList.contains('dd-intro') && scrollY < innerHeight && !root.classList.contains('editing') && onDoodle(M.x, M.y));
-  const DD_TRACE = [[0.0,5990,15,"0u080s0e0q0k0m0o0i0o0k0q0g0s080u080w060w080u0c0u0c0u060u040w020w040w000w010w030w030w010w020w020w000w050w050u030w030w030w010w010w010w070u090w070u030w030w050w090u070u070w0b0u0d0s0d0u0b0s0d0u0b0s0d0u0f0s0f0s0b0s070w0b0u0f0q0h0s0f0s0f0s0f0q0f0s0f0s0f0s0h0q0f0s0f0s0l0o0l0m0h0q0h0s0j0o0j0o0h0q0h0s0h0q0f0s0h0q0h0s0f0q0l0o0l0o0l0m0l0o0l0o0l0m0l0m0l0o0l0o0l0o0l0o0j0o0n0m0l0m0n0k0n0m0n0m0n0m0l0m0l0m0n0o0l0m0l0m0l0o0n0m0l0m0n0m0n0m0n0k0p0i0r0g0r0g0t0e0r0c0r0g0n0k0n0m0n0m0l0m0j0q0l0o0l0m0n0m0n0k0n0k0r0g0t0g0r0e0p0i0p0k0n0k0p0i0p0k0n0k0n0m0n0k0n0m0n0k0p0k0r0g0t0c0r0g0p0i0n0k0p0k0n0k0l0m0j0q0f0s050w0g0q0k0o0g0s0e0u0m0m0o0m0i0q060u0m0m0i0s0c0s0c0u0c0u0e0u0i0q0g0q0e0u0i0q0c0u0c0u0a0u0c0u080u060w040w040w060w040u040w060w040w040w040w010w070u090u070w070u090w070u070u090w0d0s0f0s0h0q0h0q0l0o0l0o0n0m0n0k0n0k0p0k0n0m0j0o0h0q0h0q0j0q0l0o0n0k0p0k0p0g0r0g0t0e0r0e0t0c0r0g0n0k0r0i0r0g0r0e0r0e0t0e0r0e0t0c0t0c0t0c0r0c0t0c0t0c0t0c0r0e0p0k0r0e0v060t060v080v060t060v060v080t060v060v080t060v060v060t080v060v060t030t090v040t060v060v000v000v020v0a0t020v000v050t090v000v040v040v040v040v000t0b0p0h0v010v040t060v040p0g0f0s0d0u0f0s010w020w040w020u040w020w040w020w040w020w040w020w040w020w020w090u050u020w030w0f0s0l0m0n0m0r0i0n0k0f0q060u0s0c0w020w020w020w020w010w030w030w030w010w030w030u0a0s070q0h0u030w010w010w000w020w000w020w000w050u090s0f0q0j0q0f0w050w030w000u080w010w050w050u050w010w080u000m0n0i0p0s0f0u070w070u050w070u090k0n0i0p0u0f0u070u090o0j0a0t0a0v0a0t0a0t0a0t0e0t0e0r0g0r0k0p0k0l0u0d0u050w030u0e0q0g0i0q040w040u040w020w040w0i0q0q0k0q0i0u040w050w030w030w040q0f0s0f0u070w070u070w070u070w070w050u070w050w040u040w060w060u0a0o0m0g0s0a0u060w040w060u020w000w050w050w010w020w0b0s0h0s070u030w050w030w070u0b0u0h0q0l0o0n0k0n0k0p0k0n0k0p0k0p0k0n0k0l0o0l0m0p0i0t0c0t0a0t0c0l0m0b0u030w000w020w000w000w030w090u0f0s0h0q0h0q0j0q0n0k0v060v010t070t0b0n0l0b0t0b0t090r0d0t0r050d0s0h0q0t0a0t0e0d0s090u070w050u030w000w010w0f0s0h0q0h0q0j0q0t0c0t040v060v010t090r0f0l0n0f0p0d0t0d0r0d0r0j0p0t090v010v050j0n0j0l0t050v050t0d0p0h0n0h0p0j0p0j0n0l0n0j0l0l0n0l0n0l0v070t050j0n0f0r0d0t0h0p0h0p0b0t030v030t030v0c0t0q0f0s0f0w050w040u080u0e0g0q0g0s0m0o0m0m0m0o0i0q0i0q0m0o0q0k0q0g0u0e0u0c0w000u050w070u09020t050v050v050t070v0b0t0f0p0n0l0n0j0n0l0n0j0d0t0b0t0f0r0h0p0f0p0l0n0r0c0t0a0v060t080v040t0b0t090v010t060t0c0t0a0v0a0t060v060v040v040v040v020v040t020v040v040v060v040v040v040v040t040v040v040v040v020t090r090n0m0h0q030w000w030u090w0b0u0d0s0h0q0l0m0r0i0r0e0t0e0t0a0t080v040v080t0c0p0i0n0k0l0o0n0m0n0k0n0k0p0k0n0k0r0i0t060v060v060p0g0f0s0f0s0j0q0p0g0t080v040v060v040v040v060r0c0j0q0n0k0r0g0n0m0j0o0l0o0l0m0p0k0p0i0r0g0p0g0v000t050v010v020t0a0t0e0r090v010v020v000v020v020v020v020v020v000p0h0p0h0r0f0t0d0l0j0d0t0d0r0f0r0n0l0r090r0i0p0i0t0c0t060v060v08090s040w040w0a0u0m0m0o0m0s0e0w060w060u0c0q0g0q0k0o0k0g0s040w020w010w0h0o0p0k0v040v020v020v020v000t08090s0k0o0s0e0s0g0o0k0q0k0o0m0o0k0q0k0s0e0u0c0q0k0o0k0o0k0u0e0u040w040w010w030w010w030w030w030w010w020u0a0i0o060w0g0s0c0s050w090u0b0u0d0s0h0q0l0o0p0i0t0c0v060t040v020v000v000v020v020t0a0t0e0t0c0t080v040v040v040v060t040v080t0a0t0e0r0e0r0e0t0g0p0g0b0u000u0e0u0s010s0f0w050q0i0m0m0o0o0m0m0o0m0q000m0n0m0l0m0n080t010v0i0p0k0n0m0n0m0l0w090w000w010q0g0i0q0k0q0c0s060w0e0s0i0s0a0u0e0u0g0s0g0q0c0u0c0u0a0u060w060u060w040w010w0d0s0d0u0j0o0v060t020v020v020p0f0h0r0b0t0b0t0f0p0j0p0r06070w0h0q0j0o0l0o0j0o0j0q0l0o0p0e0v020v040v000v020v020v020v020v020v010p0f0p0l0r0b0r0d0l0p0f0p0f0r0f0r0f0r0h0p0t030h0q090u0d0u0b0u0f0s0d0s0h0q0f0s0h0q0h0q0f0s0d0u0l0o0l0m0j0o0n0o0p0e0v020v000v000v000v020v010n0j0j0p0j0p0d0r010v010v010v000v010v060t0c0t0a0t0a0t020v020v000v050v0t050r0e0p0i0p0i0r0g0r0g0r0g0r0e0t0e0r0c0r0g0p0k0p0i0r0g0r0e0t0c0r0g0r0g0t0c0t060v060n0m0l0m0p0i0r0i0p0g0r0g0r0g0r0g0r0e0t0e0r0e0t0e0t080v020v010v000v030l0n0f0p0h0p0d0t050t040v0e0r0i0r0k0n0k0p0o0l0m0l0q0j0q0j0q0f0s0d0w010w000w020w000u0b0m0l0m0n0q0j0u0b0s0d0s0f0s0f0s0d0s0f0s0f0u090w050u070w070s0d0q0j0s0f0s0b0u0d0s0f0q0h0s0d0u0b0w090s0b0u0d0s0d0s0f0s0d0u0d0s0d0s0f0u0b0s0d0u0b0u090w070u070u0b0s0h0q0h0s0b0w070u070w050u090q0h0s0f0u0b0w090u050w070u070u090u0d0q0h0g0r0f0r0h0p0p0h0t0b0t090f0p0h0p0r0d0t0d0t070t0c0v020v000v000v000v000v000v000v000t050r0d0p0j0n0l0j0p0f0r0f0p0n0h0v000v000v000v000v000v020v000l0g080u0a0u0a0w0a0u010w090u0j0m0v020v020v010t090n0l0n0j0t090n0j0f0r0h0r0f0r0h0n0n0n0r0d0t040t0a0v0a0t020v040t0c0n0k0t0c0v020v020v040t0a0r0c0r0f0v060t080v060v060v040t080t0a0r0e0v0a0t080t0a0t0c0v060v040v040t080v080t0a0t080v000v020r0g0r0e0v080v060v040t060v020v000v000v020t080v0a0v010v010v010v020p0g0r0g0t0c0t0a0v040v020v000v000v000v040t0c0r0c0v080v000v020v020v020v020v020r0c0t080p0h0r020t0c0t060v010v050v030v020v040t040v040v030v010v030v060p0i0f0o080w0m0k0u0b0s0b0u0b0w000s0e0s0g0s0e0s0g0k0o080u020w0f0s070u020w0c0s0s0g0w040w040w040w040w040u060s0g0s0g0u040w040w040w020w040w040w040w020w040w040u040w020w040w040w040w020w040w040w060q0g0o0k0k0q0e0s0f0o0r0g0t0c0t080v040v020v000v020v000v000v000v010v000v000v010v010v010v020t0c0t020v010v010v010v010v010v020v020v02070u0a0u0c0u080u0d0u0f0s0p0i0r0c0v060r0d0r0f0p0j0r0d0t070v050t090h0p0d0t0d0r0f0r0h0p0h0p0j0p0p0h0t050t0c0p0k0r0e0t0c0r0c0r0g0r0g0p0i0p0k0n0m0j0o0j0o0p0k0t0c0t080v080t060v040v060v010p0h0n0j0n0l0j0n0b0t090t070t0b0t0p0d0r0e0n0k0p0k0n0m0p0k0r0e0v060t060r0g0p0k0n0k0p0i0n0k0t0e0t030v070v050t050v070p0f0l0n0l0n0d0r000v000v000v020v040v050t0j0n0l0n090t000v000v040v0o0h0u090u0f0q0h0q0h0q0h0u070w010w010u0b0q0j0q0h0s0f0s0d0s0f0q0h0q0h0q0j0s0f0s0d0u090w070u070w000s0e0m0o0s040s0f0u0d0u050w030w010o0d0j0p0h0n020p0q0h0q0h0q0h0q0j0q0h0s0d0w000w020w020w040w000w000w000w010w010w030w010w010w030w010w030u030w030w030w000w020w020w000w030w050w010w020w040w020u020w000w050w070u070w070s0d0w070w000u040w000w010w050w070u050w070w050u070w050u090u090w080u0a0u080q0h0m0n0q0h0w070w000w020w000w020w000u090m0l0s0f0w010w010w000w030u070w070u050w090s0b0w070w000w000w000w010u0b0q0h0s0b0w030w070s0d0u0d0u090u050w030w030w050u070u0b0u090u0b0u090u0b0u090w070w010w030g0n000v010v020v0e0r0m0l0o0n0m0l0m0l0m0n0c0t080v0c0r0i0p0o0l0o0j0q0j0o0j0q0j0o0l0o0j0q0j0u090u040u0a0u070q0h0o0j0q0h0w030s0g0s0g0s0g0q0i0s0g0s0g0u080m0l0o0l0s090w010w010w000w000q0i0o0m0q050k0n0k0p080t0c0t0g0r0g0r0g0r0g0p0i0p0k0p0o0j0u0d0o0l0k0l0m0n0m0n0q0h0u070w070q0j0o0h0w070w010w010w050i0n0c0t0c0t0c0r0c0t0e0t0k0p0q0f0u090q0j0e0r0e0r0k0p0o0j0s0h0q0f0u0d0u0b0u090q0h0m0n0k0n060t010v030v0p000r0e0v0a0v010r0d0n0j0l0n0h0p0d0r0b0t090t0b0t090t0f0r0h0r0f0p0l0l0l0n0d0t0d0p0j0p0l0n0l0n0n0j0n0l0f0r0f0r0f0p0j0p0l0n0l0l0n0j0p0j0n0j0p0j0n0j0l0n0j0p0h0p0j0n0j0p0j0n0d0t070t070v0l0l0n0l0n0l0n0j0t070v030v010v010v020a0i0w0a0u080u080w0a0s0c0k0q0g0s060u040w060w040w090u0j0o0p0k0r0e0t0a0v060d0q000w0d0s0l0o0n0k0t080v000v000v000v000v000v000v020v000v000v000v070p0f0v010v000v010v000v000v000v000v000v010v000v000v070r0d0r0f0t090v070t090r0d0p0j0j0n0h0p0h0p0h0r0h0p0f0r0b0r0a0t0m0n0m0n0m0l0g0r010t0n0j0r0f0n0j0h0r090t050v010v000v0a0r0o0n0m0l0o0l0s0b0w050w010w010w020o0f090r0h0r0j0n0j0p0j0n0l0n0d0t090t050t030v010v030v010v010v030v000v0k0j0w090u090u070w070w030w010w010u030w090u090u050w080u0a0w080u060w040w040u080w0c0u0a0u080w080u080w060w040w020w020w000s09040v010v010v010t010v030v010v010v010v010v060v0e0r0c0t0g0r0g0r0g0r0o0j0w000w000w020u080o0k0m0o0m0o0k0o0i0q0i0s0g0s0g0q0g0s0g0s0g0s0g0s0g0q0g0s0i0s0k0o0o0k0o0m0e0s0g0u0g0q0g0s0g0s0g0s0g0s0g0s0e0s0m0o0k0o0i0q0i0q0i0q0k0q0i0q0i0q0k0q0m0m0k0q0a0u0a0w0e0s0k0o0k0o0k0q0g0s0a0u030w0d0s0f0s0f0s0l0m0v040v020v020v010p0j0l0l0n0j0n0l0v030r0c0p0k0h0q060w0g0q0g0s0i0s0i0q0m0m0o0m0m0o0m0m0m0o0m0m0m0o0m0m0m0o0m0o0m0m0o0o0k0o0k0o0i0q0g0s0e0s0e0u0e0u0c0s0e0u0g0q0q0i0m0o0g0q0g0s0i0s0i0q0k0q0a0u040w060u0m060k0p0i0p0i0p0i0p0g0r0k0p0o0j0u0b0s0f0m0n0m0l0k0p0m0n0o0j0u050w030w030q0h0k0n0g0r0a0v060t060v0c0t0k0n0i0p0k0n0k0p0c0t0a0r0w050w050w030u090q0f0o0l0k0n0m0p0m0l0q0j0q0h060l0l0n030v0h0l0t0b0f0r0h0p0h0p0f0r0j0p0d0r050v050t0h0r0b0r010v030v030v010v030v010v030v010v020v080t060v000v000v080t0c0t0a0t0a0t0c0t0a0t0a0v0c0t0a0t080t040v080v0c0t0g0p0k0p0i0p0k0p0i0p0i0p0e0r0a0t0a0v0g0p0k0p0g0p0c0t0g0r0k0p0k0p0i0n0k0p080v0c0t0i0n0k0p0k0p0k0n0k0p0i0p0k0n0k0p0k0p0k0n0i0p060t010v020v080v0e0r070t0h0p0f0r030v0a0t0c0t010v010t030v010v030v010v030v010v010v080t080v010v030t030v040v0c0t0a0t060v020v000v010v060t0e0t0k0n0u070q0i0a0u040w010w0f0s010u040w020w040w040w040w040w020w070u070w010w040u0k0o0e0s070u0b0u0a0u0e0s0a0u040w000w070u090u020w040w0k0g0u0b0u0b0s0f0q0h0s0h0q0f0u0b0w050w000w010w000w010w000w010w020w000w030u090q0f0q0l0m0l0k0n0o0l0q0h0u0b0w030q0g0q0k0q0k0k0o060u020w010w0j0o0p0i0r0i0l0m0l0o0l0m0j0q0a0u0s050s0d0w090u030w020w000w070s0d0u0b0u090u090q0j0i0p0i0p0m0l0s0f0o0j0o0l0q0h0s0f0u0b0u0d0s0d0s0f0o0j0o0j0s0h0q0h0s0f0q0h0o0j0o0l0m0n0k0n0k0p0e0r0g0r0g0r0e0r0g0t0e0r0g0r0g0r0e0r0g0r0e0r0a0v0a0t0a0t0g0r0g0p0i0r0i0p0i0r0g0p0i0p0c0t080v080t0c0t0i0p0s0f0m0l0c0t0c0t0e0r0e0r0g0r0i0r0i0p0q0j0o0j0c0r0e0t0e0r0e0t0g0r0g0r0e0r0e0r0c0t0g0r0i0p010v030v030v030v030v030v030v030v050t0h0p0f0p050v030v050v050t050v090t0f0r0h0p0h0r0f0p0b0t0b0t0j0n0h0r0h0p0j0p0j0l0l0n0n0l0l0n0l0l0n0l0n0j0p0j0n0l0n0j0p0h0v010v000v050t090t090v030v000v010v010t070t090v000v080t080v060t080v080t080v060v080t080v080t060v080t080v080t080t0a0t0c0t0c0t0c0t0c0r0g0p0i0r0g0p0i0r0i0r0c0t0c0t0c0t0c0r0c0t0c0h0b0c0t0i0p0k0p0k0n0k0n0q0l0q0h0q0f0s0f0s0h0o0j0s0f0s0b0u0d0u0b0s0d0u0d0s0d0s0f0s0d0s0f0s0f0s0d0w070u070u0d0q0f0w070w050u070w050w050w010u040w020u090q0h0w060w040u030w000u0a0u0c0u0a0w080w060u080u080w0c0u080w080q0g0s0i0q0i0q0i0q0i0q0i0s0i0q0i0q0i0q0i0g0s0g0s0k0q0i0q0i0q0k0q0i0q0k0q0g0q0a0u080w0e0u0e0s0e0s0e0s0e0u0e0s0e0u0c0s0c0u0e0u0a0u0c0u0c0u0g0q0s080m0l0i0r060t0a0t0o0n0m0l0k0n0o0l0m0n0k0n0m0n0k0n0k0p0m0n0k0n0m0l0q0j0o0l0o0j0i0p0k0p0i0p0i0p0u0d0q0h0i0r0g0p0i0p0m0n0o0j0q0l0o0j0q0j0o0j0q0j0o0j0q0j0o0j0o0j0q0j0o0j0q0j0q0h0s0f0s0f0q0f0s0f0s0h0q0f0s0h0q0h0s0d0u0b0u0b0u090u090w070u070w070w070u05"],[0.8686,4356,1798,"0p0k0p0g0v080t080v0a0p0i030u0i0q0a0u080w080u0a0u050w0b0u0b0u090u0b0u0h0q0j0o0h0q0j0q0h0q0j0q0h0q0j0q0p0i0r0g0n0k0l0o0l0m0r0g0v080t080l0o0j0q0j0o0l0m0p0k0p0i0p0k0t0a0v040v060v040t010t0d0p0h0n0j0p0j0n0l050t010v010v010v000v020v0c0t0i0r0i0n0k0p0k0p0g0r090n0t0b0p0h0l0n0f0r070t070v070t0l080j0q0j0o0j0q070u030w050w0d0s0l0m0j0o070w0b0u0d0s0f0s0h0q0f0s0d0s0b0u090u090w0b0u0b0s0d0u0f0s0b0u070u050w070u050w070w070u000w000w090w090u000w020w040u060w0a0u0e0u0c0u0e0s0e0u0i0q0o0k0o0m0q0k0s0g0u060s0i0k0o0k0q0k0o0o0m0q0i0s0g0s0e0u0a0w0a0u0a0u0c0s0c0w000w030w050w030w030s0e0o0k0s0g0u0a0u0a0u0c0u0c0w000w030w050w030u050w030w030w040s0e0u0c0w010w010w030w010w000w040w060u040w020s0h0s090w020w050u0b0u0b0u090u090u090w090u090s0b0o0l0o0l0u0d0u070u090w090u070u090q0j0m0l0q0j0u0b0u0b0u0b0s0b0u0d0u0d0s0d0s0f0q0h0o0j0q0j0o0j0q0j0o0j0q0j0m0n0k0n0k0p0k0n0g0r0a0t0c0t0c0t0c0t0c0r0c0t0c0t040v010v010v010v0c0t060t030v030v070t0n0l070v030v010v0h0p0h0p030t030v070v0n0l0h0p0d0r0d0r0d0t0d0r0f0r0h0p0n0l0n0l0n0l0l0l0p0j0t030v060r0e0p0k0n0k0r0g0t0c0t060v020v050t0b0r0f0p0f0r0h0p0h0b0r030v010v010v010v010v020v060v020v0p0d0v000v000v010v000v010v030v030v000v020v080t0c0r0c0v060v040v060t06"],[0.9029,5217,805,"030w050w070w050u070w050u070w070u070w090u070u090w090u0d0s0f0s0d0s0d0u070u070w0b0s0f0u0d0s0d0s0d0s0d0u0d0s0b0u0f0s0j0o0j0q0b0u0d0s0f0s0f0q0h0s0l0o0l0m0p0k0n0m0j0m0h0s090u090u0n0k0p0k0p0i0r0i0r0e0p0i0l0m0f0s0f0s0d0s0f0s0d0u070u070w070u070w070u090u070w090u090u050w0k0o0q0g0s0i0g0q0i0q0w080u000q0h0o0l0o0l0s0f0u0b0s0b0q0j0m0l0m0l0o0n0m0l0o0l0o0j0q0h0s0f0u0b0u0b0k0n0k0p0m0n0o0j0q0h0s0f0q0j0q0h0q0j0o0h0q0j0o0l0m0l0o0l0o0j0q0h0q0j0q0h0q0h0q0j0q0h0o0l0o0l0m0j0o0l0o0l0o0l0m0l0o0l0m0l0o0l0m0l0o0l0m0l0o0n0m0l0o0j0o0l0o0j0o0l0m0l0m0n0k0p0k0n0k0n0o0n0o0j0q0h0o0l0g0p0i0r0g0r0g0p0i0r0g0r0i0p0k0n0o0l0o0j0m0n0g0p0g0r0i0r0g0r0g0p0k0p0o0j0i0p0g0r0g0r0g0p0g0r0g0r0e0t080t040v080t0g0r0g0r0m0n0q0h0q0h0e0r080v080t080t080v060v060t020v020v010v000v020v040v040v0a0t020v080t0e0t060v040v010v030t030v020v0a0t020v050v050v030t050v050v0b0r0n0l0j0p0h0n0t0b0v010p0g0n0m0t0a0t0a0t0c0t0a0v0a0t0a0r0c0p0k0n0m0l0m0l0m0n0o0l0m0n0k0r0i0p0i0p0i0p0i0p0k0l0m0l0m0n0m0p0k0p0i0p0i0p0i0l0o0h0q0j0q0h0q0p0k0r0e0r0g0l0m0f0s0h0q0j0q0h0q0j0o0j0q0j0o0l0o0j0o0j0q0h0q0h0q0h0q0j0q0h0q0j0q0j0o0j0o0l0o0l0o0l0o0f0q090u090w0b0s0b0u"],[0.1044,4254,2713,"0v040t060v060v040v060v030t070v030v030v030v030t070r0d0r0h0p0h0p0j0n0h0n0l0l0n0j0p0h0p0h0p090t050v030v070t0l0l090t030v010v030v060v040r0h0p030v010v020v060v080t0a0v0e0r0q0h0u090u080u0a0u0e020u0a0s0u0c0w040w040w040u060w0a0k0m080w0g0s0i0q080u010w0d0s060s0i0q080w080u0c0u0i0q0s0g0u0c0u0a0w060w020w000w030u070u090q0j0s0d0u070w070u090u0b0q0h0o0l0s0d0s0f0q0h0s0f0s0f0s0d0u0f0s0f0q0f0s0h0q0f0s0f0w000u0a0s0c0c0u020w010w090u0d0s0h0s0f0s0f0s0h0q0j0q0j0o0l0m0n0m0p0k0n0k0p0i0r0i0p0g0t0g0t080t080v080v080t080p0g0f0s0p0g0v030v020t060v040v06"],[0.0675,4852,2018,"010w0d0s0t0c0t0c0r0c0r0g0l0m0h0s0f0s0d0s0f0s0f0s0d0s050w020u0i0o0o0b0e0t0i0p0g0r0i0p0k0p0u000w020w030g0o020w040w020w040w020w000w070u0d0s0h0s0h0q0h0q0l0o0p0i0p0i0r0g0p0i0r0g0t0a0v000t090r0d0t0d0t090t0b0p0f0j0n070v030v030v030t030v030v010v030v040v0a0t080t060v040v0a0t0k0p0k0n0i0p0m0n0m0l0s0h0u090s080s060m0n0m0n0m0l0o0l0s0d0w010u080w080u060m0i"],[0.869,4511,2055,"0s0f0s0d0u050k0o0i0s070s0j0q0h0q0j0o0j0q0h0q050w000w0b0s0h0q0j0q0h0q0h0q0l0o0p0i0r0i0n0k0p0i0l0o0b0s0l0o0n0m0l0m0j0q0j0o0n0m0t0c0t080v080t020d0r0j0p030t030v010v010v040v0i0p0k0p0i0p0k0n0m0n0o0l0m0l0k0p0k0n0k0p0i0p0o0j0w070u070w070u070u090o0l0k0n0i0p0k0p0m0n"],[0.7229,2436,2390,"0v010v000v000v000v030r0d0p0h0p0f0v030v000v000v000v000v000v020j0c0m0o0k0o0m0o0i0q0g0s0i0q0s0g0s0g0q0i0o0k0o0m0s0e0u0a0w040w040u040w060w080u080u0c0u0a0u080w060w060w040u020w020w040w010o0l080t000v0b0t0d0r0j0n0n0l0n0j0p0j0t0b0t070t070r0f0l0l0r0d0v01"],[0.6704,2566,2686,"090j0t070v070t070t070v070p0f0t0b0v000t000v000v000v000v010t070p0f0v030v000v000v000t000v000n0g020u0u080w040w040s0c0q0i0u0c0u060w040w020w040u040w020w020w000w020w020u000w020w020w000w01"],[0.2591,3451,3659,"0s0f0e0r0e0t030t0l0n0l0l0n0n0l0l0l0n0l0n0h0p0r0h0v000n0k0l0o0l0m0l0q070u000w080u0o0m0q0k0o0k0q0m0o0k0u0a0w030w01"],[0.2653,3260,3810,"0f0p0n0j0n0l0n0l0l0l0l0n0j0p0j0n0n0l0n010c0u0c0u0e0u0c0u080u080w060w0m0i0w030w030w05"],[0.8519,4009,1742,"0l0m0l0o0h0q0h0q0h0q0d0s090u0s080w030o0j0o0l0m0l0m0n0k0l0m0n0k0n0k0p080p0t020v020v04"],[0.523,646,4587,"0m0h000v010v0f0p0l0n0l0n0h0k090w0b0s0h0s0l0m0l0o0n0m040q0u080i0p0m0n0u090w02"],[0.6324,2811,3672,"0j0q0f0u0b0u010u0s0e0w010w090u0d0o0l0e0t0c0t0e0t0a0t070r0v050t0c0r0g0p0m"],[0.6178,2362,3835,"0r0e0l0o0j0o0j0o070u040w0e0q0s0b0m0n0k0n0k0n0m0n0k0n0k0n090h0v00"],[0.1262,3750,3307,"0j0n0n0l0p0l0n0l0n0l0p0h0b0s0a0u0i0s0i0q0i0s0k0q0o0m0u040c0t"],[0.272,3098,3812,"0w04030v090v0d0t0l0n0l0n0p0h0n0k0l0q0j0q0g0s0o0k0u0g0u0a"],[0.6378,3047,3576,"0d0s050s0u050u0b0s0d0s0f0o0h020v070t0t010v020p0e0d0s"],[0.1262,3556,3342,"0b0t0d0t0p0f0v030t080j0q090w000w0q0e0w030w030y05"],[0.8686,4181,1963,"0v070n0m0j0q0j0o0b0u0e0u0m0m0m0n0i0p0k0p0k0p0g0r"],[0.2473,3774,3483,"0r0b0t000v060p0e0j0o0b0s040o0u000w030u050k0l0i0p"],[0.2536,3654,3518,"010v090t0r090t060v060t060b0i0m0m0s0g0w020w02"],[0.3529,2520,4642,"0c0r080t040t030v0b0p0l0m0f0q010u020w000u080s"],[0.7801,3321,3138,"0f0o000s060u0c0o0k0h0i0n0i0l0i0l050n0n0f0p01"],[0.743,2725,2384,"0f0l0h0h0h0j0l0d090m020q0c0o0g0m0g0m0o040g0j"],[0.8778,4632,1655,"0j0g0d0m030q0c0k0o0a0q040c0n080n080n010p0p05"]];
-
-  /* Apparition : le contour du bonhomme se dessine d'un trait (nerveux, qui bave un peu, comme un croquis qui se précise),
-     puis, le trait fini, le plein monte en fondu. Les tracés sont les contours du dessin complet (assets/doodle-full.png). */
-  const ddIntro = (() => {
-    const FW = 3064, FH = 2464;                             // cadre du dessin complet : les tracés sont en demi-pixels de ce cadre
-    const T0 = 250, TD = 3400, TF = T0 + TD + 300, FILL = 1250, END = TF + FILL + 250;
-    const clamp01 = v => Math.max(0, Math.min(1, v));
-    const smooth = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
-    const easeP = u => { u = clamp01(u); return 0.5 - 0.5 * Math.cos(Math.PI * u) + 0.012 * Math.sin(6 * Math.PI * u) * Math.sin(Math.PI * u); };   // la main hésite un peu, sans jamais reculer
-    const NT = new Float32Array(512); for (let i = 0; i < 512; i++) { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; NT[i] = v - Math.floor(v); }
-    const vn = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (NT[i & 511] * (1 - u) + NT[(i + 1) & 511] * u) * 2 - 1; };   // bruit de valeurs, lisse
-
-    const TR = DD_TRACE.map(([t0, x0, y0, s]) => {
-      const n = s.length / 4 + 1, xy = new Float32Array(n * 2 + 2);
-      let x = x0, y = y0, len = 0;
-      xy[0] = x / 2 / FW; xy[1] = y / 2 / FH;
-      for (let i = 1; i < n; i++) {
-        const a = parseInt(s.substr(i * 4 - 4, 2), 36), b = parseInt(s.substr(i * 4 - 2, 2), 36);
-        x += (a & 1) ? -((a + 1) >> 1) : (a >> 1); y += (b & 1) ? -((b + 1) >> 1) : (b >> 1);
-        xy[i * 2] = x / 2 / FW; xy[i * 2 + 1] = y / 2 / FH;
-        len += Math.hypot((xy[i * 2] - xy[i * 2 - 2]) * FW, (xy[i * 2 + 1] - xy[i * 2 - 1]) * FH);
-      }
-      xy[n * 2] = xy[0]; xy[n * 2 + 1] = xy[1];             // le tracé est fermé
-      return { t0, n, xy, len };
-    });
-    // Un seul trait, une seule plume : elle suit le grand contour et, en passant près d'un petit contour, le dessine avant de reprendre sa route
-    const L0 = TR[0].len, OPS = []; let STOT = 0, prevF = 0;
-    TR.slice(1).sort((a, b) => a.t0 - b.t0).forEach(h => {
-      if (h.t0 > prevF) { const s1 = STOT + (h.t0 - prevF) * L0; OPS.push({ c: TR[0], k: 0, f0: prevF, f1: h.t0, s0: STOT, s1 }); STOT = s1; prevF = h.t0; }
-      OPS.push({ c: h, k: TR.indexOf(h), f0: 0, f1: 1, s0: STOT, s1: STOT + h.len }); STOT += h.len;
-    });
-    OPS.push({ c: TR[0], k: 0, f0: prevF, f1: 1, s0: STOT, s1: STOT + (1 - prevF) * L0 }); STOT += (1 - prevF) * L0;
-
-    let wrap, cv, cx, cw = 0, ch = 0, dprNow = 1, ink = '#0B0B0B', raf = 0, t0 = 0, filling = false, done = false, started = false;
-    let QX = new Float32Array(4096), QY = new Float32Array(4096);               // centre du trait, déplacé par le « jitter »
-    const PX = new Float32Array(4096), PY = new Float32Array(4096), PJ = new Float32Array(4096), RX = new Float32Array(4096), RY = new Float32Array(4096);
-    let HX = 0, HY = 0, HW = 0;                                                 // pointe de la plume
-    function size() {
-      if (!wrap) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.max(2, Math.round(wrap.clientWidth * dpr)), h = Math.max(2, Math.round(wrap.clientHeight * dpr));
-      dprNow = dpr;
-      if (w === cw && h === ch) return;
-      cw = cv.width = w; ch = cv.height = h;
-    }
-    function prep(c, k, i0, i1, amp, seed) {                // centre du trait entre les indices i0 et i1 : bruit lent + bruit moyen + grain
-      const n = c.n, bx = seed * 37.1 + k * 5.3, by = bx + 91.7, xy = c.xy;
-      if (QX.length < n + 2) { QX = new Float32Array(n + 2); QY = new Float32Array(n + 2); }
-      for (let j = Math.floor(i0), e = Math.min(n + 1, Math.ceil(i1) + 1); j <= e; j++) {
-        const jj = Math.min(j, n), jn = jj % n;
-        QX[j] = xy[jj * 2] * cw + amp * (vn(jn * 0.15 + bx) + 0.5 * vn(jn * 0.55 + bx + 50) + 0.3 * vn(jn * 2.1 + bx + 90));
-        QY[j] = xy[jj * 2 + 1] * ch + amp * (vn(jn * 0.15 + by) + 0.5 * vn(jn * 0.55 + by + 50) + 0.3 * vn(jn * 2.1 + by + 90));
-      }
-      return bx;
-    }
-    function drawSeg(c, i0, i1, o, bx) {                    // un morceau de trait, rempli comme un tracé à la plume : épaisseur variable, bords rugueux
-      const n = c.n; if (i1 > n) i1 = n;
-      if (i1 - i0 < 0.05) return false;
-      let m = 0;
-      const put = i => { const j = Math.floor(i), r = i - j; PX[m] = QX[j] + (QX[j + 1] - QX[j]) * r; PY[m] = QY[j] + (QY[j + 1] - QY[j]) * r; PJ[m++] = i; };
-      put(i0);
-      for (let j = Math.floor(i0) + 1; j <= Math.floor(i1) && m < 4090; j++) put(j);
-      if (i1 > Math.floor(i1) + 0.02 && m < 4090) put(i1);
-      if (m < 2) return false;
-      cx.beginPath();
-      for (let p = 0; p < m; p++) {
-        const a = p ? p - 1 : 0, b = p < m - 1 ? p + 1 : m - 1;
-        let tx = PX[b] - PX[a], ty = PY[b] - PY[a]; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
-        const dn = 0.5 + 0.5 * ty, pj = PJ[p];                                   // dn : 1 quand la main descend, 0 quand elle remonte
-        let w = o.base * (0.5 + 0.8 * dn * dn * (3 - 2 * dn)) * (1 + 0.3 * vn(pj * 0.045 + bx + 20));   // pleins et déliés + pression qui ondule
-        w *= 0.3 + 0.7 * Math.min(1, (pj - i0) / 5);                              // la plume se pose
-        const hw = w * 0.5, nx = -ty, ny = tx;
-        const rl = 1 + o.rough * vn(pj * 1.1 + bx + 70), rr = 1 + o.rough * vn(pj * 1.1 + bx + 140);
-        const lx = PX[p] + nx * hw * rl, ly = PY[p] + ny * hw * rl;
-        RX[p] = PX[p] - nx * hw * rr; RY[p] = PY[p] - ny * hw * rr;
-        if (p) cx.lineTo(lx, ly); else cx.moveTo(lx, ly);
-        HW = w;
-      }
-      for (let p = m - 1; p >= 0; p--) cx.lineTo(RX[p], RY[p]);
-      cx.closePath(); cx.fill();
-      HX = PX[m - 1]; HY = PY[m - 1];
-      return true;
-    }
-    function render(t) {
-      const boil = Math.floor(t / 80) % 6;                  // le trait « bout » : une nouvelle version toutes les 80 ms
-      const q = smooth((t - (T0 + TD * 0.72)) / (TD * 0.28 + 300));   // le jitter s'apaise un peu quand le trait se termine
-      const U = cw / 928, o = { base: Math.max(4.2 * U, 2.2 * dprNow), rough: 0.5 }, amp = U * (1.7 - 1.15 * q);
-      cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cw, ch); cx.fillStyle = ink;
-      const sPen = easeP((t - T0) / TD) * STOT;
-      for (let i = 0; i < OPS.length; i++) {
-        const op = OPS[i];
-        if (sPen <= op.s0) break;
-        const loc = Math.min(1, (sPen - op.s0) / (op.s1 - op.s0)), n = op.c.n;
-        const i0 = op.f0 * n, i1 = (op.f0 + (op.f1 - op.f0) * loc) * n;
-        drawSeg(op.c, i0, i1, o, prep(op.c, op.k, i0, i1, amp, boil));
-      }
-      if (sPen > 0 && sPen < STOT - 1) { cx.beginPath(); cx.arc(HX, HY, Math.max(HW * 0.75, o.base * 0.6), 0, 6.2832); cx.fill(); }   // la pointe encrée
-    }
-    function end() {
-      if (done) return; done = true; cancelAnimationFrame(raf);
-      removeEventListener('resize', size);
-      ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => removeEventListener(ev, skip));
-      wrap?.remove();
-      doodleBox.classList.remove('dd-intro', 'dd-filling', 'dd-fast');
-    }
-    function skip() {                                       // un geste de l'utilisateur : on passe directement au plein
-      if (done || !started) return;
-      cancelAnimationFrame(raf); filling = true;
-      doodleBox.classList.add('dd-fast', 'dd-filling');
-      cv.style.transition = 'opacity .5s ease'; cv.style.opacity = '0';
-      setTimeout(end, 700);
-    }
-    function loop(now) {
-      const t = now - t0;
-      render(t);
-      if (t >= TF && !filling) { filling = true; doodleBox.classList.add('dd-filling'); }
-      if (t >= TF) cv.style.opacity = String(1 - smooth((t - (TF + FILL * 0.55)) / (FILL * 0.45 + 150)));
-      if (t >= END) return end();
-      raf = requestAnimationFrame(loop);
-    }
-    function start() {
-      if (started || done) return; started = true;
-      if (reduced || current?.view !== 'accueil') return end();
-      try {
-        wrap = document.createElement('div'); wrap.className = 'dd-draw'; wrap.setAttribute('aria-hidden', 'true');
-        cv = document.createElement('canvas'); wrap.appendChild(cv); dd.appendChild(wrap);
-        cx = cv.getContext('2d');
-        if (!cx) return end();
-        ink = getComputedStyle(root).getPropertyValue('--ink').trim() || ink;
-        size(); addEventListener('resize', size);
-        ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, skip, { passive: true }));
-        t0 = performance.now(); raf = requestAnimationFrame(loop);
-        setTimeout(end, END + 4000);
-      } catch (e) { end(); }
-    }
-    setTimeout(end, 30000);                                 // sécurité : quoi qu'il arrive, le bonhomme finit par apparaître
-    return { start, end };
-  })();
+  const checkHot = () => setHot(finePointer && M.seen && !M.ui && current?.view === 'accueil' && scrollY < innerHeight && !root.classList.contains('editing') && onDoodle(M.x, M.y));
 
 
   /* ---------- Header : caché en haut de l'accueil ---------- */
@@ -2375,27 +2285,6 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     topbar.classList.toggle('is-hidden', hide);
   }
 
-  /* ---------- Les points de l'accueil : chacun s'écarte très légèrement quand le curseur s'en approche, indépendamment des autres ---------- */
-  const fdots = [...$$('.hd'), ...$$('.h-hint i')].map(el => ({ el, x: 0, y: 0, vx: 0, vy: 0 }));
-  function dotsFloat(dt, active) {
-    if (reduced) return;
-    const moving = fdots.some(d => d.x || d.y || d.vx || d.vy);
-    if (!active && !moving) return;
-    const hu = Math.min(U1(), innerHeight / 900), R = 115 * hu, A = 11 * hu;
-    const rects = fdots.map(d => d.el.getBoundingClientRect());                    // toutes les lectures d'abord, les écritures ensuite
-    fdots.forEach((d, i) => {
-      const r = rects[i], cx = r.left + r.width / 2 - d.x, cy = r.top + r.height / 2 - d.y;   // centre au repos (sans le décalage en cours)
-      let tx = 0, ty = 0;
-      if (active) {
-        const dx = cx - M.x, dy = cy - M.y, dist = Math.hypot(dx, dy);
-        if (dist < R && dist > 0.5) { const k = (1 - dist / R) * (1 - dist / R); tx = dx / dist * A * k; ty = dy / dist * A * k; }
-      }
-      d.vx = (d.vx + (tx - d.x) * 0.06 * dt) * Math.pow(0.85, dt); d.vy = (d.vy + (ty - d.y) * 0.06 * dt) * Math.pow(0.85, dt);   // ressort un peu mou : le point flotte, puis se repose
-      d.x += d.vx * dt; d.y += d.vy * dt;
-      if (Math.abs(d.x) < 0.01 && Math.abs(d.y) < 0.01 && Math.abs(d.vx) < 0.01 && Math.abs(d.vy) < 0.01) { d.x = d.y = d.vx = d.vy = 0; d.el.style.translate = ''; }
-      else d.el.style.translate = `${d.x.toFixed(2)}px ${d.y.toFixed(2)}px`;
-    });
-  }
 
   /* ---------- Boucle ---------- */
   const doodle = $('#doodle'), fade = $('#scroll-fade');
@@ -2413,15 +2302,15 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       if (preview.classList.contains('on')) preview.style.transform = `translate3d(${M.cx + 24}px,${M.cy - preview.offsetHeight / 2}px,0)`;
     }
     if (finePointer) checkHot();
-    dotsFloat(dt, finePointer && M.seen && !M.ui && current?.view === 'accueil' && scrollY < innerHeight && !root.classList.contains('editing'));
     if (current?.view === 'accueil') {
       if (!reduced) {   // le personnage flotte quand la souris bouge (inclinaison de base : -1°, comme sur la maquette)
         D.x = lerp(D.x, M.nx * 12, 0.05); D.y = lerp(D.y, M.ny * 8, 0.05); D.r = lerp(D.r, M.nx * 0.7, 0.05);
         doodle.style.transform = `translate3d(${(D.x * U1()).toFixed(2)}px,${(D.y * U1()).toFixed(2)}px,0) rotate(${(D.r - 1).toFixed(3)}deg)`;
       }
-      carRender();
+      carRender(dt);
     }
     if (current?.view === 'apropos') updateLz();
+    if (current?.view === 'accueil' || current?.view === 'apropos') updateDm();
     if (current?.view === 'projet') { if (staged) { stageApply(); stageSettle(t); } else spyProject(); }
     parallaxEls.forEach(el => {
       if (!el.offsetParent || reduced) return;
@@ -2548,7 +2437,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     Object.entries((data && data.media) || {}).forEach(([k, v]) => { if (/^[\w-]{8,64}$/.test(k) && typeof v === 'string' && /^assets\/[\w\/.-]+$/.test(v) && !v.includes('..')) MEDIA[k] = v; });
     FONTS = {};
     Object.entries((data && data.fonts) || {}).forEach(([k, v]) => {
-      if (['bold', 'book', 'light', 'thin', 'mono'].includes(k) && typeof v === 'string' && /^[\w-]{8,64}$/.test(v)) FONTS[k] = v;
+      if (['bold', 'book', 'light', 'thin', 'mono', 'machine'].includes(k) && typeof v === 'string' && /^[\w-]{8,64}$/.test(v)) FONTS[k] = v;
     });
     loadFonts();
   }
@@ -2653,10 +2542,11 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     { t: 'Polices', fonts: true },
   ];
   const FONT_SLOTS = [
-    ['bold', 'Stolzl Bold — titres, en majuscules', 'TB Stolzl', '700'],
-    ['book', 'Stolzl Book — textes, liste des projets et footer', 'TB Stolzl', '400'],
-    ['light', 'Stolzl Light — nom, intitulé et domaines de l’accueil', 'TB Stolzl', '300'],
-    ['mono', 'Cherry Light — annotations et éléments de composition', 'TB Cherry', '300'],
+    ['bold', 'Stolzl Bold — facultatif (les titres utilisent Book + contour)', 'TB Stolzl', '700'],
+    ['book', 'Stolzl Book — titres H1 (majuscules, avec contour)', 'TB Stolzl', '400'],
+    ['light', 'Stolzl Light — textes courants (H2)', 'TB Stolzl', '300'],
+    ['machine', 'Type Machine — annotations (01 / 10, pages…)', 'TB Machine', '400'],
+    ['mono', 'Cherry Light — repli des annotations (si Type Machine manque)', 'TB Cherry', '300'],
   ];
 
   const edToggle = $('#ed-toggle'), ed = $('#ed'), edBody = $('#ed-body'), edStatus = $('#ed-status');
@@ -2984,7 +2874,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       .catch(() => {});
   }
 
-  /* ---------- Loader : une page de papier, levée dès que tout est prêt ; le bonhomme se dessine ensuite sur l'accueil ---------- */
+  /* ---------- Loader : une page de papier, levée dès que tout est prêt  ---------- */
   const loader = $('#loader');
   function start() {
     show(resolve(location.hash));
@@ -3004,7 +2894,6 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       loader.classList.add('out');
       lenis?.start();
       start();
-      ddIntro.start();
       setTimeout(() => loader.remove(), 800);
     };
     loader.addEventListener('click', finish);
