@@ -221,10 +221,7 @@ main.is-leaving{opacity:0}
 /* Les dix points de la maquette (le dernier, en bas à gauche, invite à défiler) */
 .hd{position:absolute;z-index:1;width:var(--dw);height:var(--dw);margin:calc(var(--dw) / -2) 0 0 calc(var(--dw) / -2);border-radius:50%;background:var(--ink);transform:scale(0);pointer-events:none}
 .play .hd{transform:none;transition:transform .9s var(--ease) calc(.55s + var(--i, 0) * 70ms)}
-/* Les points flottent comme le bonhomme (même mouvement de fond, même dérive avec la souris) ; les textes restent fixes */
-.hd-field,.hd-field .float{position:absolute;inset:0;z-index:1;pointer-events:none}
-.hd-field .float{animation:float 5.5s ease-in-out infinite alternate;transform-origin:60% 70%}
-.h-hint{position:absolute;z-index:2;pointer-events:auto;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 366 * var(--hu));width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;color:var(--ink)}
+.h-hint{position:absolute;z-index:2;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 366 * var(--hu));width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;color:var(--ink)}
 .h-hint i{display:block;width:var(--dw);height:var(--dw);border-radius:50%;background:currentColor;animation:bob 2.8s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 /* Le bonhomme : deux masques de dessin (ils prennent la couleur du texte) : le plein, et son contour fin (assets/doodle-outline.png).
@@ -741,23 +738,21 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
           <li data-edit="hero.d4">SIGNALÉTIQUE</li>
         </ul>
       </div>
+      <i class="hd" style="--i:0;left:calc(50% - 267 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
+      <i class="hd" style="--i:1;left:calc(50% - 133 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
+      <i class="hd" style="--i:2;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+      <i class="hd" style="--i:3;left:calc(var(--m) + 126 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+      <i class="hd" style="--i:4;left:calc(50% - 267 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+      <i class="hd" style="--i:5;left:calc(50% - 133 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+      <i class="hd" style="--i:6;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 183 * var(--hu))" aria-hidden="true"></i>
+      <i class="hd" style="--i:7;left:calc(var(--m) + 7 * var(--hu));top:calc(50%)" aria-hidden="true"></i>
+      <i class="hd" style="--i:8;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 183 * var(--hu))" aria-hidden="true"></i>
       <nav class="h-cta fade late2" aria-label="Accès rapide">
         <a class="h-link l1" href="#portfolio" data-roll="Portfolio">Portfolio</a>
         <a class="h-link l2" href="#cv" data-roll="C.V">C.V</a>
       </nav>
-      <div class="hd-field" id="hd-field"><div class="float">
-        <i class="hd" style="--i:0;left:calc(50% - 267 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
-        <i class="hd" style="--i:1;left:calc(50% - 133 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
-        <i class="hd" style="--i:2;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-        <i class="hd" style="--i:3;left:calc(var(--m) + 126 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-        <i class="hd" style="--i:4;left:calc(50% - 267 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-        <i class="hd" style="--i:5;left:calc(50% - 133 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-        <i class="hd" style="--i:6;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 183 * var(--hu))" aria-hidden="true"></i>
-        <i class="hd" style="--i:7;left:calc(var(--m) + 7 * var(--hu));top:calc(50%)" aria-hidden="true"></i>
-        <i class="hd" style="--i:8;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 183 * var(--hu))" aria-hidden="true"></i>
-        <button class="h-hint fade late2" type="button" id="h-hint" aria-label="Défiler vers la suite"><i></i></button>
-      </div></div>
       <div class="h-doodle" id="doodle" aria-hidden="true"><div class="float"><div class="dd" id="dd"><i class="dd-fill"></i><i class="dd-line"></i></div></div></div>
+      <button class="h-hint fade late2" type="button" id="h-hint" aria-label="Défiler vers la suite"><i></i></button>
     </div>
 
     <!-- Résumé -->
@@ -2319,7 +2314,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     function render(t) {
       const boil = Math.floor(t / 80) % 6;                  // le trait « bout » : une nouvelle version toutes les 80 ms
       const q = smooth((t - (T0 + TD * 0.72)) / (TD * 0.28 + 300));   // le jitter s'apaise un peu quand le trait se termine
-      const U = cw / 928, o = { base: Math.max(2 * U, 1.1 * dprNow), rough: 0.45 }, amp = U * (1.7 - 1.15 * q);
+      const U = cw / 928, o = { base: Math.max(2.8 * U, 1.5 * dprNow), rough: 0.45 }, amp = U * (1.7 - 1.15 * q);
       cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cw, ch); cx.fillStyle = ink;
       const sPen = easeP((t - T0) / TD) * STOT;
       for (let i = 0; i < OPS.length; i++) {
@@ -2380,8 +2375,30 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     topbar.classList.toggle('is-hidden', hide);
   }
 
+  /* ---------- Les points de l'accueil : chacun s'écarte très légèrement quand le curseur s'en approche, indépendamment des autres ---------- */
+  const fdots = [...$$('.hd'), ...$$('.h-hint i')].map(el => ({ el, x: 0, y: 0, vx: 0, vy: 0 }));
+  function dotsFloat(dt, active) {
+    if (reduced) return;
+    const moving = fdots.some(d => d.x || d.y || d.vx || d.vy);
+    if (!active && !moving) return;
+    const hu = Math.min(U1(), innerHeight / 900), R = 115 * hu, A = 11 * hu;
+    const rects = fdots.map(d => d.el.getBoundingClientRect());                    // toutes les lectures d'abord, les écritures ensuite
+    fdots.forEach((d, i) => {
+      const r = rects[i], cx = r.left + r.width / 2 - d.x, cy = r.top + r.height / 2 - d.y;   // centre au repos (sans le décalage en cours)
+      let tx = 0, ty = 0;
+      if (active) {
+        const dx = cx - M.x, dy = cy - M.y, dist = Math.hypot(dx, dy);
+        if (dist < R && dist > 0.5) { const k = (1 - dist / R) * (1 - dist / R); tx = dx / dist * A * k; ty = dy / dist * A * k; }
+      }
+      d.vx = (d.vx + (tx - d.x) * 0.06 * dt) * Math.pow(0.85, dt); d.vy = (d.vy + (ty - d.y) * 0.06 * dt) * Math.pow(0.85, dt);   // ressort un peu mou : le point flotte, puis se repose
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      if (Math.abs(d.x) < 0.01 && Math.abs(d.y) < 0.01 && Math.abs(d.vx) < 0.01 && Math.abs(d.vy) < 0.01) { d.x = d.y = d.vx = d.vy = 0; d.el.style.translate = ''; }
+      else d.el.style.translate = `${d.x.toFixed(2)}px ${d.y.toFixed(2)}px`;
+    });
+  }
+
   /* ---------- Boucle ---------- */
-  const doodle = $('#doodle'), hdField = $('#hd-field'), fade = $('#scroll-fade');
+  const doodle = $('#doodle'), fade = $('#scroll-fade');
   const D = { x: 0, y: 0, r: 0 };
   const parallaxEls = $$('[data-parallax]');
   let last = performance.now();
@@ -2396,11 +2413,11 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       if (preview.classList.contains('on')) preview.style.transform = `translate3d(${M.cx + 24}px,${M.cy - preview.offsetHeight / 2}px,0)`;
     }
     if (finePointer) checkHot();
+    dotsFloat(dt, finePointer && M.seen && !M.ui && current?.view === 'accueil' && scrollY < innerHeight && !root.classList.contains('editing'));
     if (current?.view === 'accueil') {
       if (!reduced) {   // le personnage flotte quand la souris bouge (inclinaison de base : -1°, comme sur la maquette)
         D.x = lerp(D.x, M.nx * 12, 0.05); D.y = lerp(D.y, M.ny * 8, 0.05); D.r = lerp(D.r, M.nx * 0.7, 0.05);
         doodle.style.transform = `translate3d(${(D.x * U1()).toFixed(2)}px,${(D.y * U1()).toFixed(2)}px,0) rotate(${(D.r - 1).toFixed(3)}deg)`;
-        hdField.style.transform = `translate3d(${(D.x * U1()).toFixed(2)}px,${(D.y * U1()).toFixed(2)}px,0) rotate(${D.r.toFixed(3)}deg)`;   // les points suivent le même mouvement (sans l'inclinaison de base)
       }
       carRender();
     }
