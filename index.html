@@ -221,7 +221,10 @@ main.is-leaving{opacity:0}
 /* Les dix points de la maquette (le dernier, en bas à gauche, invite à défiler) */
 .hd{position:absolute;z-index:1;width:var(--dw);height:var(--dw);margin:calc(var(--dw) / -2) 0 0 calc(var(--dw) / -2);border-radius:50%;background:var(--ink);transform:scale(0);pointer-events:none}
 .play .hd{transform:none;transition:transform .9s var(--ease) calc(.55s + var(--i, 0) * 70ms)}
-.h-hint{position:absolute;z-index:2;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 366 * var(--hu));width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;color:var(--ink)}
+/* Les points flottent comme le bonhomme (même mouvement de fond, même dérive avec la souris) ; les textes restent fixes */
+.hd-field,.hd-field .float{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hd-field .float{animation:float 5.5s ease-in-out infinite alternate;transform-origin:60% 70%}
+.h-hint{position:absolute;z-index:2;pointer-events:auto;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 366 * var(--hu));width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;color:var(--ink)}
 .h-hint i{display:block;width:var(--dw);height:var(--dw);border-radius:50%;background:currentColor;animation:bob 2.8s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 /* Le bonhomme : deux masques de dessin (ils prennent la couleur du texte) : le plein, et son contour fin (assets/doodle-outline.png).
@@ -738,21 +741,23 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
           <li data-edit="hero.d4">SIGNALÉTIQUE</li>
         </ul>
       </div>
-      <i class="hd" style="--i:0;left:calc(50% - 267 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
-      <i class="hd" style="--i:1;left:calc(50% - 133 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
-      <i class="hd" style="--i:2;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-      <i class="hd" style="--i:3;left:calc(var(--m) + 126 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-      <i class="hd" style="--i:4;left:calc(50% - 267 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-      <i class="hd" style="--i:5;left:calc(50% - 133 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
-      <i class="hd" style="--i:6;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 183 * var(--hu))" aria-hidden="true"></i>
-      <i class="hd" style="--i:7;left:calc(var(--m) + 7 * var(--hu));top:calc(50%)" aria-hidden="true"></i>
-      <i class="hd" style="--i:8;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 183 * var(--hu))" aria-hidden="true"></i>
       <nav class="h-cta fade late2" aria-label="Accès rapide">
         <a class="h-link l1" href="#portfolio" data-roll="Portfolio">Portfolio</a>
         <a class="h-link l2" href="#cv" data-roll="C.V">C.V</a>
       </nav>
+      <div class="hd-field" id="hd-field"><div class="float">
+        <i class="hd" style="--i:0;left:calc(50% - 267 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
+        <i class="hd" style="--i:1;left:calc(50% - 133 * var(--hu));top:calc(50% - 366 * var(--hu))" aria-hidden="true"></i>
+        <i class="hd" style="--i:2;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+        <i class="hd" style="--i:3;left:calc(var(--m) + 126 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+        <i class="hd" style="--i:4;left:calc(50% - 267 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+        <i class="hd" style="--i:5;left:calc(50% - 133 * var(--hu));top:calc(50% - 274 * var(--hu))" aria-hidden="true"></i>
+        <i class="hd" style="--i:6;left:calc(var(--m) + 7 * var(--hu));top:calc(50% - 183 * var(--hu))" aria-hidden="true"></i>
+        <i class="hd" style="--i:7;left:calc(var(--m) + 7 * var(--hu));top:calc(50%)" aria-hidden="true"></i>
+        <i class="hd" style="--i:8;left:calc(var(--m) + 7 * var(--hu));top:calc(50% + 183 * var(--hu))" aria-hidden="true"></i>
+        <button class="h-hint fade late2" type="button" id="h-hint" aria-label="Défiler vers la suite"><i></i></button>
+      </div></div>
       <div class="h-doodle" id="doodle" aria-hidden="true"><div class="float"><div class="dd" id="dd"><i class="dd-fill"></i><i class="dd-line"></i></div></div></div>
-      <button class="h-hint fade late2" type="button" id="h-hint" aria-label="Défiler vers la suite"><i></i></button>
     </div>
 
     <!-- Résumé -->
@@ -2233,13 +2238,12 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
      puis, le trait fini, le plein monte en fondu. Les tracés sont les contours du dessin complet (assets/doodle-full.png). */
   const ddIntro = (() => {
     const FW = 3064, FH = 2464;                             // cadre du dessin complet : les tracés sont en demi-pixels de ce cadre
-    const T0 = 250, TD = 3000, TF = T0 + TD + 300, FILL = 1250, END = TF + FILL + 250;
+    const T0 = 250, TD = 3400, TF = T0 + TD + 300, FILL = 1250, END = TF + FILL + 250;
     const clamp01 = v => Math.max(0, Math.min(1, v));
     const smooth = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
     const easeP = u => { u = clamp01(u); return 0.5 - 0.5 * Math.cos(Math.PI * u) + 0.012 * Math.sin(6 * Math.PI * u) * Math.sin(Math.PI * u); };   // la main hésite un peu, sans jamais reculer
     const NT = new Float32Array(512); for (let i = 0; i < 512; i++) { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; NT[i] = v - Math.floor(v); }
     const vn = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (NT[i & 511] * (1 - u) + NT[(i + 1) & 511] * u) * 2 - 1; };   // bruit de valeurs, lisse
-    const inv = p => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (easeP(m) < p) a = m; else b = m; } return (a + b) / 2; };
 
     const TR = DD_TRACE.map(([t0, x0, y0, s]) => {
       const n = s.length / 4 + 1, xy = new Float32Array(n * 2 + 2);
@@ -2252,79 +2256,80 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
         len += Math.hypot((xy[i * 2] - xy[i * 2 - 2]) * FW, (xy[i * 2 + 1] - xy[i * 2 - 1]) * FH);
       }
       xy[n * 2] = xy[0]; xy[n * 2 + 1] = xy[1];             // le tracé est fermé
-      return { t0, n, xy, len, ts: 0, dur: 0 };
+      return { t0, n, xy, len };
     });
-    const speed = TR[0].len / TD;                           // le grand contour est tracé d'un seul geste ; les petits partent quand il passe près d'eux
-    TR.forEach((c, k) => { if (k) { c.ts = T0 + TD * inv(c.t0); c.dur = Math.max(380, Math.min(1400, c.len / speed * 2)); } });
+    // Un seul trait, une seule plume : elle suit le grand contour et, en passant près d'un petit contour, le dessine avant de reprendre sa route
+    const L0 = TR[0].len, OPS = []; let STOT = 0, prevF = 0;
+    TR.slice(1).sort((a, b) => a.t0 - b.t0).forEach(h => {
+      if (h.t0 > prevF) { const s1 = STOT + (h.t0 - prevF) * L0; OPS.push({ c: TR[0], k: 0, f0: prevF, f1: h.t0, s0: STOT, s1 }); STOT = s1; prevF = h.t0; }
+      OPS.push({ c: h, k: TR.indexOf(h), f0: 0, f1: 1, s0: STOT, s1: STOT + h.len }); STOT += h.len;
+    });
+    OPS.push({ c: TR[0], k: 0, f0: prevF, f1: 1, s0: STOT, s1: STOT + (1 - prevF) * L0 }); STOT += (1 - prevF) * L0;
 
-    let wrap, cv, cx, hc, hx, cw = 0, ch = 0, ink = '#0B0B0B', raf = 0, t0 = 0, filling = false, lastDrawn = false, done = false, started = false;
-    let HX = 0, HY = 0;
+    let wrap, cv, cx, cw = 0, ch = 0, dprNow = 1, ink = '#0B0B0B', raf = 0, t0 = 0, filling = false, done = false, started = false;
+    let QX = new Float32Array(4096), QY = new Float32Array(4096);               // centre du trait, déplacé par le « jitter »
+    const PX = new Float32Array(4096), PY = new Float32Array(4096), PJ = new Float32Array(4096), RX = new Float32Array(4096), RY = new Float32Array(4096);
+    let HX = 0, HY = 0, HW = 0;                                                 // pointe de la plume
     function size() {
       if (!wrap) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.max(2, Math.round(wrap.clientWidth * dpr)), h = Math.max(2, Math.round(wrap.clientHeight * dpr));
+      dprNow = dpr;
       if (w === cw && h === ch) return;
       cw = cv.width = w; ch = cv.height = h;
-      hc.width = Math.ceil(w / 5); hc.height = Math.ceil(h / 5);
-      if (lastDrawn) render(TF);
     }
-    let QX = new Float32Array(4096), QY = new Float32Array(4096);
-    function prep(c, k, p) {                                // points du tracé, déplacés par le « jitter » (bruit lent + grain fin)
-      const n = c.n, bx = p.seed * 37.1 + k * 5.3, by = bx + 91.7, xy = c.xy, a = p.amp;
-      if (QX.length < n + 1) { QX = new Float32Array(n + 1); QY = new Float32Array(n + 1); }
-      for (let j = 0; j <= n; j++) {
-        const jn = j % n;
-        QX[j] = xy[j * 2] * cw + a * (vn(jn * 0.17 + bx) + 0.35 * vn(jn * 1.9 + bx + 50));
-        QY[j] = xy[j * 2 + 1] * ch + a * (vn(jn * 0.17 + by) + 0.35 * vn(jn * 1.9 + by + 50));
+    function prep(c, k, i0, i1, amp, seed) {                // centre du trait entre les indices i0 et i1 : bruit lent + bruit moyen + grain
+      const n = c.n, bx = seed * 37.1 + k * 5.3, by = bx + 91.7, xy = c.xy;
+      if (QX.length < n + 2) { QX = new Float32Array(n + 2); QY = new Float32Array(n + 2); }
+      for (let j = Math.floor(i0), e = Math.min(n + 1, Math.ceil(i1) + 1); j <= e; j++) {
+        const jj = Math.min(j, n), jn = jj % n;
+        QX[j] = xy[jj * 2] * cw + amp * (vn(jn * 0.15 + bx) + 0.5 * vn(jn * 0.55 + bx + 50) + 0.3 * vn(jn * 2.1 + bx + 90));
+        QY[j] = xy[jj * 2 + 1] * ch + amp * (vn(jn * 0.15 + by) + 0.5 * vn(jn * 0.55 + by + 50) + 0.3 * vn(jn * 2.1 + by + 90));
       }
       return bx;
     }
-    function trace(g, c, frac, w, alpha, press, bx) {
-      const n = c.n, m = frac * n;
-      if (m <= 0 || alpha <= 0.002) return;
-      const full = Math.floor(m), part = m - full;
-      g.globalAlpha = alpha; g.lineJoin = g.lineCap = 'round';
-      let lx = QX[0], ly = QY[0];
-      for (let a = 0; a < full; a += 10) {                  // par paquets de 10 points : l'épaisseur varie doucement, comme la pression du stylo
-        const b = Math.min(full, a + 10);
-        g.beginPath(); g.moveTo(lx, ly);
-        for (let j = a + 1; j <= b; j++) g.lineTo(QX[j], QY[j]);
-        lx = QX[b]; ly = QY[b];
-        g.lineWidth = w * (1 + press * vn(a / 12 + bx * 0.3));
-        g.stroke();
+    function drawSeg(c, i0, i1, o, bx) {                    // un morceau de trait, rempli comme un tracé à la plume : épaisseur variable, bords rugueux
+      const n = c.n; if (i1 > n) i1 = n;
+      if (i1 - i0 < 0.05) return false;
+      let m = 0;
+      const put = i => { const j = Math.floor(i), r = i - j; PX[m] = QX[j] + (QX[j + 1] - QX[j]) * r; PY[m] = QY[j] + (QY[j + 1] - QY[j]) * r; PJ[m++] = i; };
+      put(i0);
+      for (let j = Math.floor(i0) + 1; j <= Math.floor(i1) && m < 4090; j++) put(j);
+      if (i1 > Math.floor(i1) + 0.02 && m < 4090) put(i1);
+      if (m < 2) return false;
+      cx.beginPath();
+      for (let p = 0; p < m; p++) {
+        const a = p ? p - 1 : 0, b = p < m - 1 ? p + 1 : m - 1;
+        let tx = PX[b] - PX[a], ty = PY[b] - PY[a]; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+        const dn = 0.5 + 0.5 * ty, pj = PJ[p];                                   // dn : 1 quand la main descend, 0 quand elle remonte
+        let w = o.base * (0.5 + 0.8 * dn * dn * (3 - 2 * dn)) * (1 + 0.3 * vn(pj * 0.045 + bx + 20));   // pleins et déliés + pression qui ondule
+        w *= 0.3 + 0.7 * Math.min(1, (pj - i0) / 5);                              // la plume se pose
+        const hw = w * 0.5, nx = -ty, ny = tx;
+        const rl = 1 + o.rough * vn(pj * 1.1 + bx + 70), rr = 1 + o.rough * vn(pj * 1.1 + bx + 140);
+        const lx = PX[p] + nx * hw * rl, ly = PY[p] + ny * hw * rl;
+        RX[p] = PX[p] - nx * hw * rr; RY[p] = PY[p] - ny * hw * rr;
+        if (p) cx.lineTo(lx, ly); else cx.moveTo(lx, ly);
+        HW = w;
       }
-      if (part > 0 && full < n) {
-        const nx = QX[full + 1], ny = QY[full + 1];
-        g.beginPath(); g.moveTo(lx, ly); lx += (nx - lx) * part; ly += (ny - ly) * part; g.lineTo(lx, ly); g.lineWidth = w; g.stroke();
-      }
-      HX = lx; HY = ly;
+      for (let p = m - 1; p >= 0; p--) cx.lineTo(RX[p], RY[p]);
+      cx.closePath(); cx.fill();
+      HX = PX[m - 1]; HY = PY[m - 1];
+      return true;
     }
     function render(t) {
-      const boil = Math.floor(t / 90) % 5;                   // le trait « bout » : une nouvelle version toutes les 90 ms
-      const q = smooth((t - (T0 + TD * 0.78)) / (TD * 0.22 + 300));   // 0 : trait nerveux · 1 : trait posé (identique au contour du survol)
-      const tail = smooth((t - (T0 + TD)) / 300);           // ce qui ne fait pas partie du dessin final s'éteint
-      const U = cw / 928, base = cw * 6.7 / FW, wMain = base * (1 + 0.55 * (1 - q));
-      cx.globalCompositeOperation = 'source-over'; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cw, ch);
-      hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(1 / 5, 0, 0, 1 / 5, 0, 0);
-      cx.strokeStyle = hx.strokeStyle = cx.fillStyle = ink;
-      const main = { amp: 2.1 * U * (1 - q), w: wMain, alpha: 1, seed: boil, press: 0.35 * (1 - q) };
-      const halo = { amp: main.amp, w: wMain * 3.4, alpha: 0.5, seed: boil, press: 0 };
-      const s1 = { amp: 4.2 * U, w: base * 0.7, alpha: 0.7 * (1 - tail), seed: boil + 2, press: 0.25 };
-      const s2 = { amp: 3.2 * U, w: base * 0.5, alpha: 0.55 * (1 - tail), seed: boil + 4, press: 0.25 };
-      for (let k = 0; k < TR.length; k++) {
-        const c = TR[k], f = k === 0 ? easeP((t - T0) / TD) : easeP((t - c.ts) / c.dur);
-        if (f <= 0) continue;
-        if (tail < 1) {
-          let bx = prep(c, k, s1); trace(cx, c, clamp01(f - 0.035), s1.w, s1.alpha, s1.press, bx);
-          bx = prep(c, k, s2); trace(cx, c, clamp01(f - 0.07), s2.w, s2.alpha, s2.press, bx);
-        }
-        const bx = prep(c, k, main);
-        if (tail < 1) trace(hx, c, f, halo.w, halo.alpha, 0, bx);   // le halo suit exactement le trait principal
-        trace(cx, c, f, main.w, main.alpha, main.press, bx);
-        if (k === 0 && f < 1 && tail < 1) { cx.globalAlpha = 1 - tail; cx.beginPath(); cx.arc(HX, HY, wMain * 0.95, 0, 6.2832); cx.fill(); }
+      const boil = Math.floor(t / 80) % 6;                  // le trait « bout » : une nouvelle version toutes les 80 ms
+      const q = smooth((t - (T0 + TD * 0.72)) / (TD * 0.28 + 300));   // le jitter s'apaise un peu quand le trait se termine
+      const U = cw / 928, o = { base: Math.max(2 * U, 1.1 * dprNow), rough: 0.45 }, amp = U * (1.7 - 1.15 * q);
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cw, ch); cx.fillStyle = ink;
+      const sPen = easeP((t - T0) / TD) * STOT;
+      for (let i = 0; i < OPS.length; i++) {
+        const op = OPS[i];
+        if (sPen <= op.s0) break;
+        const loc = Math.min(1, (sPen - op.s0) / (op.s1 - op.s0)), n = op.c.n;
+        const i0 = op.f0 * n, i1 = (op.f0 + (op.f1 - op.f0) * loc) * n;
+        drawSeg(op.c, i0, i1, o, prep(op.c, op.k, i0, i1, amp, boil));
       }
-      if (tail < 1) { cx.globalCompositeOperation = 'destination-over'; cx.globalAlpha = 0.5 * (1 - tail); cx.drawImage(hc, 0, 0, hc.width, hc.height, 0, 0, hc.width * 5, hc.height * 5); cx.globalCompositeOperation = 'source-over'; }
-      cx.globalAlpha = 1;
+      if (sPen > 0 && sPen < STOT - 1) { cx.beginPath(); cx.arc(HX, HY, Math.max(HW * 0.75, o.base * 0.6), 0, 6.2832); cx.fill(); }   // la pointe encrée
     }
     function end() {
       if (done) return; done = true; cancelAnimationFrame(raf);
@@ -2342,7 +2347,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     }
     function loop(now) {
       const t = now - t0;
-      if (t < TF) render(t); else if (!lastDrawn) { lastDrawn = true; render(TF); }
+      render(t);
       if (t >= TF && !filling) { filling = true; doodleBox.classList.add('dd-filling'); }
       if (t >= TF) cv.style.opacity = String(1 - smooth((t - (TF + FILL * 0.55)) / (FILL * 0.45 + 150)));
       if (t >= END) return end();
@@ -2354,8 +2359,8 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       try {
         wrap = document.createElement('div'); wrap.className = 'dd-draw'; wrap.setAttribute('aria-hidden', 'true');
         cv = document.createElement('canvas'); wrap.appendChild(cv); dd.appendChild(wrap);
-        cx = cv.getContext('2d'); hc = document.createElement('canvas'); hx = hc.getContext('2d');
-        if (!cx || !hx) return end();
+        cx = cv.getContext('2d');
+        if (!cx) return end();
         ink = getComputedStyle(root).getPropertyValue('--ink').trim() || ink;
         size(); addEventListener('resize', size);
         ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, skip, { passive: true }));
@@ -2376,7 +2381,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   }
 
   /* ---------- Boucle ---------- */
-  const doodle = $('#doodle'), fade = $('#scroll-fade');
+  const doodle = $('#doodle'), hdField = $('#hd-field'), fade = $('#scroll-fade');
   const D = { x: 0, y: 0, r: 0 };
   const parallaxEls = $$('[data-parallax]');
   let last = performance.now();
@@ -2395,6 +2400,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       if (!reduced) {   // le personnage flotte quand la souris bouge (inclinaison de base : -1°, comme sur la maquette)
         D.x = lerp(D.x, M.nx * 12, 0.05); D.y = lerp(D.y, M.ny * 8, 0.05); D.r = lerp(D.r, M.nx * 0.7, 0.05);
         doodle.style.transform = `translate3d(${(D.x * U1()).toFixed(2)}px,${(D.y * U1()).toFixed(2)}px,0) rotate(${(D.r - 1).toFixed(3)}deg)`;
+        hdField.style.transform = `translate3d(${(D.x * U1()).toFixed(2)}px,${(D.y * U1()).toFixed(2)}px,0) rotate(${D.r.toFixed(3)}deg)`;   // les points suivent le même mouvement (sans l'inclinaison de base)
       }
       carRender();
     }
