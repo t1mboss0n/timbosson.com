@@ -990,7 +990,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
         </div>
       </div>
       <div class="grid f-bottom">
-        <p class="f-c">© <span id="year">2026</span> Tim Bosson<a class="f-legal" href="#mentions-legales">Mentions légales</a></p>
+        <p class="f-c">© <span id="year">2027</span> Tim Bosson<a class="f-legal" href="#mentions-legales">Mentions légales</a></p>
         <p class="f-t muted" data-edit="hero.sub">étudiant en troisième année de direction artistique et design graphique</p>
         <button class="lnk f-up" type="button" id="to-top">Haut<i class="ic ic-ar u" aria-hidden="true"></i></button>
       </div>
@@ -2154,7 +2154,6 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   const fw = $('#footer-wrap'), ft = $('#footer');
   function sizeFooter() { fw.style.height = innerWidth <= 760 ? ft.offsetHeight + 'px' : ''; }
   new ResizeObserver(sizeFooter).observe(ft);
-  $('#year').textContent = new Date().getFullYear();
 
   /* ---------- Curseur : un point, à peine en retard (juste de quoi lisser le mouvement) ---------- */
   const cur = $('#cursor'), lab = $('#cursor-label'), labTxt = lab.firstElementChild;
