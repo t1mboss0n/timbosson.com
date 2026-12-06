@@ -421,11 +421,11 @@ sup.n{font-family:var(--mono);font-size:max(9.5px, calc(10 * var(--u)));letter-s
 .vz-q{position:relative;display:flex;flex-direction:column;margin:0;padding-block:calc(56 * var(--u)) var(--sig-pad, calc(24 * var(--u)))}
 .vz-q::before{content:"\201C";display:block;height:.4em;margin:0 0 calc(28 * var(--u)) -.04em;font-size:calc(180 * var(--u));line-height:1;letter-spacing:0;color:var(--ink);--k:.03}
 .vz-q p{display:block;width:100%;max-width:none;margin:0;text-align:left;font-size:min(calc(var(--t3) * 3), calc((100vw - 2 * max(var(--m), 16px)) / 10.5));line-height:1.06;letter-spacing:-.01em;--k:.05;text-wrap:pretty;-webkit-hyphens:none;hyphens:none}
-.vz + .dm{margin-top:clamp(150px, calc(175 * var(--u1)), 200px)}   /* respiration entre la Vision et les domaines */
+.vz + .dm{margin-top:max(clamp(200px, calc(225 * var(--u1)), 250px), calc(var(--sig-over, 0px) + 80px))}   /* respiration entre la Vision et les domaines ; la signature descend sous la citation (--sig-over) : on lui garde toujours de l'air en dessous */
 .js .vz-q::before{opacity:0;transition:opacity .5s ease-out}
 .js .vz.is-in .vz-q::before{opacity:1}
 /* Signature manuscrite (×2,2) : placée par le script sous la fin de la citation, centrée aux 4/5 de la largeur ; elle se dévoile de gauche à droite une fois le dernier mot écrit */
-.vz-sig{position:absolute;left:0;top:0;width:calc(250 * var(--u) * .9);margin:0;color:var(--ink);pointer-events:none}
+.vz-sig{position:absolute;left:0;top:0;width:calc(250 * var(--u) * 1.12);margin:0;color:var(--ink);pointer-events:none}
 .vz-sig svg{display:block;width:100%;height:auto;fill:currentColor;overflow:visible}
 .js .vz-sig{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.65, 0, .35, 1) .1s}
 .js .vz.is-done .vz-sig{clip-path:inset(0 0 0 0)}
@@ -654,10 +654,10 @@ html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
   .lz-txt p+p{margin-top:1em}
   .vz{margin-top:104px}
   .vz-q{padding-block:34px var(--sig-pad, 0px)}
-  .vz-sig{width:clamp(84px, 24vw, 110px)}
+  .vz-sig{width:clamp(100px, 29vw, 132px)}
   .vz-q::before{font-size:64px;margin-bottom:14px}
   .vz-q p{font-size:clamp(27px, 8.4vw, 36px);line-height:1.1;max-width:none;text-align:left}
-  .vz + .dm{margin-top:60px}
+  .vz + .dm{margin-top:max(60px, calc(var(--sig-over, 0px) + 48px))}
   .dm{margin-top:104px}
   .dm-d{padding-left:calc(var(--dotsz) + 12px)}
   .proj-title{font-size:var(--pj-fs, var(--fs-h))}
@@ -1906,22 +1906,23 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   /* Signature : à droite de la dernière ligne de la citation, le haut aligné sur cette ligne (elle descend dans la marge basse, jamais sur le texte).
      Si la dernière ligne ne laisse pas assez de place, elle passe sous la citation, à droite. --n (nombre de mots) règle son apparition : après le dernier mot. */
   const vzSig = $('#vz-sig');
-  function placeSig() {   // petite signature, à droite de la dernière ligne ; si la place manque, juste dessous (jamais sur le texte)
+  function placeSig() {   // signature sous la fin de la citation, centrée aux ¾ de la largeur du texte ; elle descend dans la marge (jamais sur le texte)
     if (!vzSig || vzP.closest('[hidden]') || !vz.offsetParent) return;
     const words = $$('.w', vzP);
     if (!words.length) return;
     const q = vzSig.parentElement, cs = getComputedStyle(q), u1 = U1();
-    const qr = q.getBoundingClientRect(), pr = vzP.getBoundingClientRect(), lh = parseFloat(getComputedStyle(vzP).lineHeight) || pr.height / 4;
+    const qr = q.getBoundingClientRect(), pr = vzP.getBoundingClientRect(), lh = parseFloat(getComputedStyle(vzP).lineHeight) || pr.height / 4, fs = parseFloat(getComputedStyle(vzP).fontSize) || lh;
     const sw = vzSig.offsetWidth, sh = vzSig.offsetHeight;
     const cl = parseFloat(cs.paddingLeft), cw = qr.width - cl - parseFloat(cs.paddingRight);
-    const left = cl + cw - sw, lastBottom = pr.bottom - qr.top;
+    const left = Math.max(cl, Math.min(cl + cw - sw, cl + cw * .765 - sw / 2)), lastBottom = pr.bottom - qr.top;
     const rects = words.map(w => { const r = w.getBoundingClientRect(), cy = (r.top + r.bottom) / 2 - qr.top; return { l: r.left - qr.left, r: r.right - qr.left, t: cy - lh / 2, b: cy + lh / 2 }; });
     const gap = 18 * u1, hit = top => rects.some(r => r.r + gap > left && r.l - gap < left + sw && r.b + 2 > top && r.t - 2 < top + sh);
-    let top = lastBottom - sh;
-    while (top < lastBottom + 24 * u1 && hit(top)) top += 4;
+    let top = lastBottom + .86 * fs - sh / 2;          // le centre de la signature : un peu moins d'un corps de texte sous la dernière ligne
+    while (top < lastBottom + sh && hit(top)) top += 4;
     vzSig.style.left = left.toFixed(1) + 'px';
     vzSig.style.top = top.toFixed(1) + 'px';
-    q.style.setProperty('--sig-pad', Math.max(24 * u1, top + sh - lastBottom + 24 * u1).toFixed(1) + 'px');
+    q.style.removeProperty('--sig-pad');
+    vz.parentElement.style.setProperty('--sig-over', Math.max(0, qr.top + top + sh - vz.getBoundingClientRect().bottom).toFixed(1) + 'px');   // ce que la signature dépasse sous la citation : la marge avec les domaines s'en sert
   }
   /* Vision : la citation prend toute la page (ajustée à la fenêtre : le plus grand corps où l'ensemble tient dans la hauteur visible) */
   function fitVision() {
