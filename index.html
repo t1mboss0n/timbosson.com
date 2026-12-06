@@ -202,8 +202,8 @@ main.is-leaving{opacity:0}
 .page{padding-top:calc(var(--bar) + 90 * var(--u))}
 
 /* Entrées de texte (au chargement d'une page uniquement) */
-.mask{display:inline-block;overflow:hidden;vertical-align:top;padding:.14em .12em .04em;margin:-.14em -.12em -.04em}   /* marge latérale : le contour des H1 ne doit pas être coupé */
-.mask>.mi{display:inline-block;transform:translateY(112%);transition:transform 1.1s var(--ease)}
+.mask{--mp:max(.2em, 8px);--mpx:max(.16em, 8px);display:inline-block;overflow:hidden;vertical-align:top;padding:var(--mp) var(--mpx);margin:calc(-1 * var(--mp)) calc(-1 * var(--mpx))}   /* de l'air (8 px au moins) tout autour : le contour des textes très gras, qui grossit au survol, ne doit jamais être rogné (la marge négative annule le retrait : la mise en page ne bouge pas) */
+.mask>.mi{display:inline-block;transform:translateY(calc(100% + max(.34em, 16px)));transition:transform 1.1s var(--ease)}
 .play .mask>.mi{transform:none}
 .play .d1 .mi{transition-delay:.08s}.play .d2 .mi{transition-delay:.16s}
 .fade{opacity:0;transform:translateY(8px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -247,9 +247,9 @@ main.is-leaving{opacity:0}
 .dd-line{opacity:0;-webkit-mask-image:url("assets/doodle-full-outline.png");mask-image:url("assets/doodle-full-outline.png")}
 .h-doodle.hot .dd-fill{opacity:0}
 .h-doodle.hot .dd-line{opacity:1}
-/* Apparition : le bonhomme monte en fondu, doucement (léger ease-in), avec le reste de l'accueil */
-.dd{opacity:0;transform:translateY(calc(14 * var(--hu)));transition:opacity 1.5s cubic-bezier(.4,0,.25,1) .5s,transform 1.8s cubic-bezier(.25,.1,.2,1) .5s}
-.play .dd{opacity:1;transform:none}
+/* Apparition : comme sur la vidéo, le bonhomme se révèle de bas en haut (les pieds, les jambes, le corps, la tête, puis les oreilles), juste après le chargement ; les marges négatives laissent déborder le bout de l'oreille */
+.dd{clip-path:inset(100% -3% -2% -3%);transition:clip-path 1.15s cubic-bezier(.4,.06,.22,1) .4s}
+.play .dd{clip-path:inset(-2% -3% -2% -3%)}
 .h-doodle .float{position:relative;animation:float 5.5s ease-in-out infinite alternate;transform-origin:60% 70%}
 @keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(calc(8 * var(--hu))) rotate(.4deg)}}
 
@@ -538,7 +538,7 @@ h1,h2,.gal-cap,.p-title,.proj-title{text-wrap:balance}
 .js .idx-row[data-reveal]{transition:opacity 1s var(--ease),transform 1s var(--ease),color .3s}
 /* Projets (téléphone, projets à la suite) : l'accroche de chaque projet se révèle quand il arrive à l'écran.
    Sur ordinateur (scène épinglée), c'est le défilement qui fait entrer et sortir chaque accroche : ces règles ne s'appliquent pas. */
-.js #view-projet:not(.is-stage) .pj .proj-aside .mask>.mi{transform:translateY(112%);transition:transform 1.1s var(--ease)}
+.js #view-projet:not(.is-stage) .pj .proj-aside .mask>.mi{transform:translateY(calc(100% + max(.34em, 16px)));transition:transform 1.1s var(--ease)}
 .js #view-projet:not(.is-stage) .pj.is-in .proj-aside .mask>.mi{transform:none}
 .js #view-projet:not(.is-stage) .pj .proj-aside .fade{opacity:0;transform:translateY(8px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .js #view-projet:not(.is-stage) .pj.is-in .proj-aside .fade{opacity:1;transform:none;transition-delay:.3s}
@@ -1509,7 +1509,9 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   function renderLinks() {
     $$('a[data-link]').forEach(a => {
       const u = linkURL('link.' + a.dataset.link);
-      if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; delete a.dataset.todo; }
+      /* CV publié (assets/*.pdf) : page de lecture cv.html → les liens du CV (Instagram, LinkedIn…) s'ouvrent dans un nouvel onglet */
+      const viaCv = u && /^assets\/[\w.-]+\.pdf$/.test(u);
+      if (u) { a.href = viaCv ? 'cv.html?f=' + encodeURIComponent(u).replace(/%2F/g, '/') : u; a.target = '_blank'; a.rel = 'noopener'; delete a.dataset.todo; }
       else { a.setAttribute('href', '#'); a.removeAttribute('target'); a.dataset.todo = '1'; }
       a.classList.toggle('is-off', !u && a.classList.contains('btn-cv'));
       if (!u) a.setAttribute('aria-disabled', 'true'); else a.removeAttribute('aria-disabled');
