@@ -546,11 +546,13 @@ h1,h2,.gal-cap,.p-title,.proj-title{text-wrap:balance}
 .js #view-projet:not(.is-stage) .pj.is-in .proj-aside .fade.f2{transition-delay:.5s}
 .js #view-projet:not(.is-stage) .pj.is-in .proj-aside .fade.f3{transition-delay:.6s}
 
-/* ——— Loader : une page de papier ; un point discret n'apparaît que si l'attente se prolonge ——— */
-.loader{position:fixed;inset:0;z-index:200;background:var(--paper);display:grid;place-items:center;transition:opacity .45s ease}
+/* ——— Loader : le bonhomme (le dessin complet de l'accueil), gris au départ, qui se remplit de noir, de bas en haut, pendant le chargement ——— */
+.loader{position:fixed;inset:0;z-index:200;background:var(--paper);display:grid;place-items:center;transition:opacity .7s ease}
 .loader.out{opacity:0;pointer-events:none}
-.ld-dot{width:var(--dw, 9px);height:var(--dw, 9px);border-radius:50%;background:var(--ink);opacity:0;animation:ldDot .6s ease 1.1s forwards}
-@keyframes ldDot{to{opacity:.9}}
+.ld-fig{position:relative;width:clamp(130px, 13vw, 200px);aspect-ratio:1895 / 1532}
+.ld-base,.ld-fill{position:absolute;inset:-.261% -.844% -.261% -.211%;display:block;background:var(--ink);-webkit-mask:url("assets/doodle-full.png") center / 100% 100% no-repeat;mask:url("assets/doodle-full.png") center / 100% 100% no-repeat;pointer-events:none;user-select:none;-webkit-user-select:none}
+.ld-base{opacity:.16}
+.ld-fill{clip-path:inset(100% 0 0 0)}
 
 /* ——— Curseur : un point ; sur les projets il grossit en une bulle qui ne porte qu'un pictogramme épais (plus de mots) ——— */
 .cursor,.cursor-label{position:fixed;left:0;top:0;pointer-events:none;z-index:300;display:none}
@@ -741,7 +743,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
 <body>
 <div class="gridview wrap" aria-hidden="true"><div class="grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
 
-<div class="loader" id="loader" aria-hidden="true"><i class="ld-dot"></i></div>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-fig"><div class="ld-base"></div><div class="ld-fill" id="ld-fill"></div></div></div>
 
 <header class="topbar wrap is-hidden" id="topbar">
   <a href="#accueil">Tim Bosson</a>
@@ -2851,7 +2853,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       .catch(() => {});
   }
 
-  /* ---------- Loader : une page de papier, levée dès que tout est prêt  ---------- */
+  /* ---------- Loader : le bonhomme se remplit de gris à noir, puis la page se lève ---------- */
   const loader = $('#loader');
   function start() {
     show(resolve(location.hash));
@@ -2862,21 +2864,29 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
     start();
   } else {
     lenis?.stop();
-    const t0 = performance.now(), MIN = 350;
+    const fill = $('#ld-fill');
+    const t0 = performance.now(), MIN = 1600;
     let ready = false, done = false;
     Promise.all([document.fonts?.ready, new Promise(r => addEventListener('load', r, { once: true })), contentReady]).then(() => { ready = true; });
     setTimeout(() => { ready = true; }, 4500);
     const finish = () => {
       if (done) return; done = true;
-      loader.classList.add('out');
-      lenis?.start();
-      start();
-      setTimeout(() => loader.remove(), 800);
+      fill.style.clipPath = 'inset(0 0 0 0)';
+      setTimeout(() => {
+        loader.classList.add('out');
+        lenis?.start();
+        start();
+        setTimeout(() => loader.remove(), 800);
+      }, 250);
     };
     loader.addEventListener('click', finish);
     (function tick(now) {
       if (done) return;
-      if (now - t0 >= MIN && ready) finish(); else requestAnimationFrame(tick);
+      const k = clamp((now - t0) / MIN, 0, 1);
+      const shown = ready ? k : Math.min(k, 0.88);
+      const e = 1 - Math.pow(1 - shown, 2);
+      fill.style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`;
+      if (k >= 1 && ready) finish(); else requestAnimationFrame(tick);
     })(t0);
   }
 })();
