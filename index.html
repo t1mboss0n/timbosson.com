@@ -1516,9 +1516,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   function renderLinks() {
     $$('a[data-link]').forEach(a => {
       const u = linkURL('link.' + a.dataset.link);
-      /* CV publié (assets/*.pdf) : page de lecture cv.html → les liens du CV (Instagram, LinkedIn…) s'ouvrent dans un nouvel onglet */
-      const viaCv = u && /^assets\/[\w.-]+\.pdf$/.test(u);
-      if (u) { a.href = viaCv ? 'cv.html?f=' + encodeURIComponent(u).replace(/%2F/g, '/') : u; a.target = '_blank'; a.rel = 'noopener'; delete a.dataset.todo; }
+      if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; delete a.dataset.todo; }
       else { a.setAttribute('href', '#'); a.removeAttribute('target'); a.dataset.todo = '1'; }
       a.classList.toggle('is-off', !u && a.classList.contains('btn-cv'));
       if (!u) a.setAttribute('aria-disabled', 'true'); else a.removeAttribute('aria-disabled');
