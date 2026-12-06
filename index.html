@@ -369,7 +369,7 @@ html.has-cursor:not(.editing) .carousel,html.has-cursor:not(.editing) .carousel 
 #view-projet.wrap-ok .proj-title{white-space:normal}
 .meta{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;padding-top:0;margin-bottom:calc(20 * var(--u))}
 .meta dt{color:var(--grey);-webkit-text-stroke:0}.meta dd{margin:0}
-.proj-desc{font-size:var(--fs-l);line-height:1.45;margin-bottom:calc(24 * var(--u))}
+.proj-desc{font-size:var(--fs-l);line-height:1.45;margin-bottom:clamp(72px,calc(100 * var(--u1)),120px)}   /* une centaine de pixels d'air entre le contexte du projet et la liste des projets */
 /* Liste des projets : Stolzl Book (nom — domaine), le projet en cours en noir */
 .dots{padding-top:0;margin-bottom:calc(16 * var(--u))}
 .proj-aside.compact .dots{display:none}
