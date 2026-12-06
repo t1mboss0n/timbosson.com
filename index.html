@@ -298,6 +298,8 @@ html.has-cursor:not(.editing) .carousel,html.has-cursor:not(.editing) .carousel 
 .ph.has-img{background-image:var(--img);background-size:cover;background-position:center}
 .ph.has-img .ph-dim{display:none}
 .ph-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+/* Vidéos filmées sur fond blanc (maquettes d'écran) : le blanc se fond dans le papier du site (multiplication), l'animation reste. 2 px rognés en haut et en bas : fin liseré gris présent dans certains fichiers */
+.ph-vid.is-white{mix-blend-mode:multiply;clip-path:inset(2px 0)}
 .ph.tone2{background-color:color-mix(in srgb, var(--ink) 13%, var(--paper))}.ph.tone3{background-color:color-mix(in srgb, var(--ink) 6%, var(--paper))}.ph.tone4{background-color:color-mix(in srgb, var(--ink) 15%, var(--paper))}.ph.tone5{background-color:color-mix(in srgb, var(--ink) 8%, var(--paper))}.ph.tone6{background-color:color-mix(in srgb, var(--ink) 11%, var(--paper))}
 
 /* ——— Footer (bandeau gris Figma) à rideau ——— */
@@ -1465,9 +1467,11 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   const kickVideos = () => $$('video.ph-vid').forEach(v => { if (!reduced && v._vis && v.paused && vidOk(v)) v.play().catch(() => {}); });
   ['touchstart', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, kickVideos, { once: true, passive: true }));
   // Vidéo en boucle, muette, sans contrôles : elle remplit le cadre comme une image (même recadrage).
-  function setVideo(host, url) {
+  // Vidéos dont le fond est blanc (vérifié sur les fichiers) : Graines électroniques (maquette ordinateur + téléphone), Folk Tales, Toca Loco (2 téléphones)
+  const WHITE_VID = new Set(['p02.main', 'p02.d1', 'p05.d1', 'p07.d1', 'p07.d2']);
+  function setVideo(host, url, white = false) {
     let v = host.querySelector(':scope > video.ph-vid');
-    if (!url) { if (v) { vidIO?.unobserve(v); v.remove(); } return; }
+    if (!url) { if (v) { vidIO?.unobserve(v); v.remove(); } host.style.backgroundColor = ''; return; }
     if (!v) {
       v = document.createElement('video');
       v.className = 'ph-vid';
@@ -1479,6 +1483,8 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       host.appendChild(v);
       vidIO?.observe(v);
     }
+    v.classList.toggle('is-white', white);
+    host.style.backgroundColor = white ? 'var(--paper)' : '';   // derrière la vidéo : le papier (et non le gris des cadres vides)
     if (v.getAttribute('src') !== url) { v.src = url; if (!reduced && !vidIO) v.play().catch(() => {}); }
   }
   function applyImg(el) {
@@ -1489,13 +1495,13 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
       const src = (!isVid && u) || el.dataset.fallback || '';
       if (el.getAttribute('src') !== src) el.setAttribute('src', src);
       el.style.visibility = isVid ? 'hidden' : '';
-      setVideo(el.parentElement, isVid ? u : '');
+      setVideo(el.parentElement, isVid ? u : '', isVid && WHITE_VID.has(key));
       return;
     }
     el.classList.toggle('has-img', !!u);
     const on = mediaOn(el);   // projets : seuls ceux proches de l'écran chargent leurs médias (une image déjà chargée reste en place)
     if (u && !isVid && (on || el.style.getPropertyValue('--img'))) el.style.setProperty('--img', `url("${u}")`); else el.style.removeProperty('--img');
-    setVideo(el, isVid && on ? u : '');
+    setVideo(el, isVid && on ? u : '', isVid && WHITE_VID.has(key));
   }
   const renderImages = () => $$('[data-img]').forEach(applyImg);
   const renderTodos = () => $$('[data-todo-for]').forEach(t => { t.hidden = T(t.dataset.todoFor) !== C0[t.dataset.todoFor]; });
