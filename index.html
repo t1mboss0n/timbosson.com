@@ -170,7 +170,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .todo{font-family:var(--mono);font-weight:var(--w-l);font-size:.62em;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);background:color-mix(in srgb, var(--ink) 8%, var(--paper));padding:.1em .4em}
 
 /* Liens texte, sans encadré */
-.lnk{display:inline-flex;align-items:center;gap:.6em;min-height:28px;color:var(--grey);--k:0;--sa:0;--kx:calc(var(--k) * 1em);--rc:color-mix(in srgb,currentColor calc(var(--sa) * 100%),transparent);--ring:calc(var(--kx) * -1) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * -1) 0 var(--rc),calc(var(--kx) * -1) var(--kx) var(--rc),0 calc(var(--kx) * -1) var(--rc),0 var(--kx) var(--rc),var(--kx) calc(var(--kx) * -1) var(--rc),var(--kx) 0 var(--rc),var(--kx) var(--kx) var(--rc);text-shadow:var(--ring);transition:color .35s var(--ease),--k .4s var(--ease),--sa .4s var(--ease)}
+.lnk{display:inline-flex;align-items:center;gap:.6em;min-height:28px;color:var(--grey);--k:0;--sa:0;--kx:calc(var(--k) * 1em);--rc:color-mix(in srgb,currentColor calc(var(--sa) * 100%),transparent);--ring:calc(var(--kx) * -1) calc(var(--kx) * -1) var(--rc),calc(var(--kx) * -1) 0 var(--rc),calc(var(--kx) * -1) var(--kx) var(--rc),0 calc(var(--kx) * -1) var(--rc),0 var(--kx) var(--rc),var(--kx) calc(var(--kx) * -1) var(--rc),var(--kx) 0 var(--rc),var(--kx) var(--kx) var(--rc);text-shadow:var(--ring);transition:color .35s var(--ease)}
 .lnk:hover,.lnk:focus-visible{color:var(--ink);--k:.04;--sa:1}
 .lnk[aria-disabled="true"]{color:var(--grey);pointer-events:none}
 .lnk-arrows{display:flex;gap:18px}
@@ -404,7 +404,7 @@ sup.n{font-family:var(--mono);font-size:max(9.5px, calc(10 * var(--u)));letter-s
 .cv-actions{margin-top:calc(28 * var(--u))}
 /* Bouton « C.V — PDF » : contour noir, il se remplit au survol. Le lien se saisit dans « Modifier le contenu ». */
 .btn-cv{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:calc(16 * var(--u));min-height:40px;padding:calc(16 * var(--u)) calc(30 * var(--u));border:1.5px solid var(--ink);color:var(--ink);
-  font-size:var(--t2);line-height:1;white-space:nowrap;transition:color .45s var(--ease),border-color .3s,--k .5s var(--ease)}
+  font-size:var(--t2);line-height:1;white-space:nowrap;transition:color .45s var(--ease),border-color .3s}
 .btn-cv::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--ease);z-index:-1}
 .btn-cv:hover,.btn-cv:focus-visible{color:var(--paper);--k:.05}   /* en négatif, le texte clair paraît déjà plus gras : le contour ne grandit que peu */
 .btn-cv:hover::before,.btn-cv:focus-visible::before{transform:scaleY(1)}
@@ -571,7 +571,7 @@ html.has-cursor .cursor,html.has-cursor .cursor-label{display:block}
 .cursor-label.on svg{opacity:1;transform:none;transition-delay:.1s}
 
 /* ——— Survols : la graisse change (le contour s'épaissit), le gris devient noir ; certains grands titres passent du noir au contour seul ——— */
-.f-big,.p-title,.proj-title,.gal-cap,.topbar a,.idx-row .t,.lz-head .t,.dm-b .t,.ct-obj label,.h-link,.f-col li a,.dots a{transition:color .4s var(--ease),-webkit-text-stroke-width .5s var(--ease),-webkit-text-fill-color .5s var(--ease),--k .5s var(--ease),--sa .5s var(--ease)}
+.f-big,.p-title,.proj-title,.gal-cap,.topbar a,.idx-row .t,.lz-head .t,.dm-b .t,.ct-obj label,.h-link,.f-col li a,.dots a{transition:color .4s var(--ease),-webkit-text-stroke-width .5s var(--ease),-webkit-text-fill-color .5s var(--ease),--sa .5s var(--ease)}   /* la graisse (--k) change en direct au survol : pas de transition */
 .lz-card.is-past .lz-head .t{--k:var(--k-t)}
 @media (hover:hover){
   .f-big:hover,.p-title:hover,.proj-title:hover,.gal-cap:hover,.h-link:hover,.topbar a:hover,.ct-obj label:hover,.idx-row:hover .t,.lz-card .lz-head:hover .t,.dm-b:hover .t,
