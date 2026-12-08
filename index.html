@@ -112,6 +112,24 @@
   color-scheme:light;
 }
 
+/* Pages Portfolio, Projet et À propos : échelle ×0,9 (textes, espacements, hauteurs, images en unités). Les marges latérales (--m) et la grille (--g) ne changent pas : tout reste aligné sur la barre du haut et le pied de page. Ordinateur seulement. */
+@media (min-width:761px){
+  #view-portfolio,#view-projet,#view-apropos{
+    --s:.9;
+    --u1:calc(var(--ub, calc(100vw / 1440)) * var(--s));
+    --u:calc(var(--u1) * .6);
+    --uc:calc(var(--u1) * .72);
+    --t0:max(calc(9px * var(--s)), calc(9.5 * var(--u1)));
+    --t1:max(calc(12.5px * var(--s)), calc(12.5 * var(--u1)));
+    --t2:max(calc(17px * var(--s)), calc(17 * var(--u1)));
+    --t3:max(calc(24px * var(--s)), calc(27 * var(--u1)));
+    --t4:max(calc(34px * var(--s)), calc(44 * var(--u1)));
+    --fs-h:var(--t4);--fs-d:var(--t2);--fs-l:var(--t1);--fs-b:var(--t1);--fs-m:var(--t1);--fs-s:var(--t0);
+    --dotsz:max(calc(9px * var(--s)), calc(14 * var(--u1)));
+    font-size:var(--fs-m);
+  }
+}
+
 html.lenis, html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto !important}
 .lenis.lenis-stopped{overflow:hidden}
@@ -1315,7 +1333,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   const P = (i, f) => T(`p${IDS[i]}.${f}`);
 
   /* ---------- Unité --u ---------- */
-  const setU = () => root.style.setProperty('--u1', U1() + 'px');
+  const setU = () => { root.style.setProperty('--u1', U1() + 'px'); root.style.setProperty('--ub', U1() + 'px'); };
   setU();
   addEventListener('resize', setU);
   let rlT;
