@@ -71,9 +71,9 @@
   --w-b:400;            /* H1 : Stolzl Book + contour */
   --w-r:300;            /* textes : Stolzl Light */
   --w-l:400;            /* annotations : Type Machine Regular */
-  --k-h:.062;           /* H1 : demi-contour (en em) de chaque côté : un carré aux angles vifs, jamais de pic */
-  --k-hh:.082;          /* H1 au survol : le contour grandit légèrement */
-  --k-t:.02;            /* contour fin */
+  --k-h:.03;            /* H1 au repos : demi-contour (en em) de chaque côté, léger pour rester lisible : un carré aux angles vifs, jamais de pic */
+  --k-hh:.06;           /* H1 au survol : la graisse augmente (c'était l'épaisseur du repos avant allègement) */
+  --k-t:.012;           /* contour très fin (titres déjà lus) */
   --h-wo:max(1.2px, .04em);   /* titre « contour seul » au survol */
   --a-stroke:.075em;    /* annotations (Type Machine) : contour plus marqué, pour contraster avec le Light */
 
@@ -406,7 +406,7 @@ sup.n{font-family:var(--mono);font-size:max(9.5px, calc(10 * var(--u)));letter-s
 .btn-cv{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:calc(16 * var(--u));min-height:40px;padding:calc(16 * var(--u)) calc(30 * var(--u));border:1.5px solid var(--ink);color:var(--ink);
   font-size:var(--t2);line-height:1;white-space:nowrap;transition:color .45s var(--ease),border-color .3s,--k .5s var(--ease)}
 .btn-cv::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--ease);z-index:-1}
-.btn-cv:hover,.btn-cv:focus-visible{color:var(--paper);--k:.07}   /* en négatif, le texte clair paraît déjà plus gras : le contour ne grandit que très peu */
+.btn-cv:hover,.btn-cv:focus-visible{color:var(--paper);--k:.05}   /* en négatif, le texte clair paraît déjà plus gras : le contour ne grandit que peu */
 .btn-cv:hover::before,.btn-cv:focus-visible::before{transform:scaleY(1)}
 .btn-cv .ic{width:1.05em;height:1.05em;vertical-align:baseline;transition:transform .45s var(--ease)}
 .btn-cv:hover .ic.d,.btn-cv:focus-visible .ic.d{transform:rotate(90deg) translateX(4px)}
@@ -422,8 +422,8 @@ sup.n{font-family:var(--mono);font-size:max(9.5px, calc(10 * var(--u)));letter-s
 .vz{position:relative;margin-top:calc(110 * var(--u))}
 .vz-head{margin-bottom:0}
 .vz-q{position:relative;display:flex;flex-direction:column;margin:0;padding-block:calc(56 * var(--u)) calc(24 * var(--u))}
-.vz-q::before{content:"\201C";display:block;height:.4em;margin:0 0 calc(28 * var(--u)) -.04em;font-size:calc(180 * var(--u));line-height:1;letter-spacing:0;color:var(--ink);--k:.03}
-.vz-q p{display:block;width:100%;max-width:none;margin:0;text-align:left;font-size:min(calc(var(--t3) * 3), calc((100vw - 2 * max(var(--m), 16px)) / 10.5));line-height:1.06;letter-spacing:-.01em;--k:.05;text-wrap:pretty;-webkit-hyphens:none;hyphens:none}
+.vz-q::before{content:"\201C";display:block;height:.4em;margin:0 0 calc(28 * var(--u)) -.04em;font-size:calc(180 * var(--u));line-height:1;letter-spacing:0;color:var(--ink);--k:.02}
+.vz-q p{display:block;width:100%;max-width:none;margin:0;text-align:left;font-size:min(calc(var(--t3) * 3), calc((100vw - 2 * max(var(--m), 16px)) / 10.5));line-height:1.06;letter-spacing:-.01em;--k:.026;text-wrap:pretty;-webkit-hyphens:none;hyphens:none}
 .vz + .dm{margin-top:clamp(150px, calc(175 * var(--u1)), 200px)}   /* respiration entre la Vision et les domaines */
 .js .vz-q::before{opacity:0;transition:opacity .5s ease-out}
 .js .vz.is-in .vz-q::before{opacity:1}
