@@ -2188,7 +2188,7 @@ html.editing [data-edit]:hover,html.editing [data-img]:hover{outline:1px solid v
   /* ---------- Curseur : un point, à peine en retard (juste de quoi lisser le mouvement) ---------- */
   const cur = $('#cursor'), lab = $('#cursor-label'), labTxt = lab.firstElementChild;
   const M = { x: 0, y: 0, cx: 0, cy: 0, nx: 0, ny: 0, seen: false, ui: false };
-  const CURSOR_LAG = 0.5; // plus petit = plus de retard (0,065 avant)
+  const CURSOR_LAG = 0.35; // plus petit = plus de retard (0,5 avant, 0,065 à l'origine)
   if (finePointer) {
     root.classList.add('has-cursor');
     cur.classList.add('is-hidden');
